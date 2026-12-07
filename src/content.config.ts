@@ -12,6 +12,10 @@ const projects = defineCollection({
 		summary: z.string(),
 		company: z.string(),
 		role: z.string(),
+		// What this person owned on the project, in one line. Shown on the home index.
+		scope: z.string(),
+		// Headline results for the home index, best first.
+		highlights: z.array(z.object({ label: z.string(), value: z.string() })).min(1).max(3),
 		period: z.object({ start: yearMonth, end: yearMonth.nullable() }),
 		stack: z.array(z.string()).min(1),
 		order: z.number().int(),

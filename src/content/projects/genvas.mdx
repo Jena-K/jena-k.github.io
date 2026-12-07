@@ -1,9 +1,13 @@
 ---
 title: Genvas
 tagline: 웹툰 작가를 위한 협업 AI 서비스
-summary: 웹툰 작가가 AI로 캐릭터·작화를 생성하고 협업하는 SaaS. 스토리보드 기반 AI 생성 파이프라인과 결제/크레딧·인증·검색·운영 도메인 일체 설계
+summary: 가입 작가 약 1만 명이 월 약 30만 건의 이미지를 생성하는 웹툰 제작 AI 플랫폼. 세 스택으로 나뉜 백엔드를 FastAPI 하나로 점진 통합하고, 생성 파이프라인과 결제/크레딧·인증·검색 도메인을 설계
 company: 라이언로켓
 role: Backend Developer
+scope: 백엔드 아키텍처·기술 결정, FastAPI 백엔드 주 개발자, 운영 어드민 단독 개발
+highlights:
+  - { label: 생성 실패율, value: 약 10% → 1%대 }
+  - { label: AWS 비용, value: 약 70% 절감 }
 period:
   start: 2025-08
   end: 2026-05
@@ -14,8 +18,11 @@ stack:
   - Redis
   - Celery
   - Elasticsearch
-  - AWS(S3·RDS·EC2·CDN)
+  - AWS(ECS·EKS·RDS·S3)
+  - Terraform
   - Docker
+  - GitHub Actions
+  - Sentry
   - Grafana
   - Grok·Nano Banana·Replicate·Fal
 order: 1

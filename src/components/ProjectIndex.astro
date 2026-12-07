@@ -7,9 +7,11 @@ export interface ProjectRow {
 	id: string;
 	title: string;
 	tagline: string;
+	company: string;
+	scope: string;
+	highlights: { label: string; value: string }[];
 	period: { start: string; end: string | null };
 	groups: TaskGroup[];
-	tasks: number;
 }
 
 interface Props {
@@ -17,77 +19,60 @@ interface Props {
 }
 
 const { rows } = Astro.props;
-const totalTasks = rows.reduce((sum, row) => sum + row.tasks, 0);
 ---
 
 <section id="projects" class="section">
-	<div>
-		<h2 class="section-title">대표 프로젝트<span>{rows.length} PROJECTS</span></h2>
-		<p class="meta label">{rows.length} projects · {totalTasks} tasks</p>
-		{
-			rows.map((row) => (
-				<article class="row">
-					<div>
-						<p class="label">
-							{row.title} · {row.tasks} tasks · {formatPeriod(row.period)}
-						</p>
-						<h3>
-							<a href={url(`/projects/${row.id}/`)}>{row.tagline}</a>
-						</h3>
-						<Tag href={url(`/projects/${row.id}/`)} label={row.id} />
-					</div>
+	<h2 class="section-title">대표 프로젝트<span>{rows.length} PROJECTS</span></h2>
+	{
+		rows.map((row) => (
+			<article class="row">
+				<div>
+					<p class="label">
+						{row.title.includes(row.company) ? row.title : `${row.title} · ${row.company}`} · {formatPeriod(row.period)}
+					</p>
+					<h3>
+						<a href={url(`/projects/${row.id}/`)}>{row.tagline}</a>
+					</h3>
+					<p class="scope">{row.scope}</p>
 					<ul class="areas">
-						{row.groups.map(({ area, tasks }) => (
+						{row.groups.map(({ area }) => (
 							<li>
-								<a href={url(`/projects/${row.id}/#${area.slug}`)}>
-									{area.text}
-									<span>{tasks.length}</span>
-								</a>
+								<a href={url(`/projects/${row.id}/#${area.slug}`)}>{area.text}</a>
 							</li>
 						))}
 					</ul>
-				</article>
-			))
-		}
-	</div>
-	<aside>
-		<p class="head label"><span>Projects</span><span>Tasks</span></p>
-		<ol>
-			{
-				rows.map((row) => (
-					<li>
-						<a href={url(`/projects/${row.id}/`)}>
-							{row.title}
-							<span>{row.tasks}</span>
-						</a>
-					</li>
-				))
-			}
-		</ol>
-	</aside>
+					<Tag href={url(`/projects/${row.id}/`)} label={row.id} />
+				</div>
+				<dl class="highlights">
+					{row.highlights.map(({ label, value }) => (
+						<div>
+							<dt>{label}</dt>
+							<dd>{value}</dd>
+						</div>
+					))}
+				</dl>
+			</article>
+		))
+	}
 </section>
 
 <style>
 	.section {
-		display: grid;
-		grid-template-columns: 1fr var(--aside);
-		column-gap: var(--gutter);
 		padding: 140px var(--pad) 0;
 	}
-	.meta {
-		margin-top: 28px;
-		padding-bottom: 12px;
+	.section-title {
+		padding-bottom: 28px;
 		border-bottom: 1px solid var(--line);
 	}
 	.row {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 40px;
+		grid-template-columns: 1fr minmax(260px, 0.6fr);
+		gap: var(--gutter);
 		padding: 48px 0;
 		border-bottom: 1px dashed var(--line);
 	}
 	h3 {
-		margin: 10px 0 16px;
+		margin: 10px 0 12px;
 		font-size: var(--text-h3);
 		font-weight: 650;
 		line-height: 1.3;
@@ -98,75 +83,68 @@ const totalTasks = rows.reduce((sum, row) => sum + row.tasks, 0);
 		text-underline-offset: 6px;
 		text-decoration-thickness: 2px;
 	}
+	.scope {
+		color: var(--ink-2);
+	}
 	.areas {
-		display: grid;
-		align-content: start;
+		display: flex;
+		flex-wrap: wrap;
 		gap: 6px;
-		margin: 0;
-		padding: 10px;
-		list-style: none;
-		border: 1px dashed var(--ink);
-	}
-	.areas a {
-		display: flex;
-		justify-content: space-between;
-		padding: 8px 12px;
-		background: var(--ink);
-		color: var(--paper);
-		font-size: 14px;
-	}
-	.areas a:hover {
-		background: var(--ink-2);
-	}
-	.areas span,
-	aside li span {
-		font-family: var(--font-mono);
-		font-size: var(--text-meta);
-	}
-	aside {
-		position: sticky;
-		top: var(--header-h);
-		align-self: start;
-	}
-	.head {
-		display: flex;
-		justify-content: space-between;
-		padding-bottom: 12px;
-		border-bottom: 1px solid var(--line);
-	}
-	aside ol {
-		display: grid;
-		gap: 12px;
-		margin: 20px 0 0;
+		margin: 20px 0 24px;
 		padding: 0;
 		list-style: none;
 	}
-	aside li a {
-		display: flex;
-		justify-content: space-between;
+	.areas a {
+		display: block;
+		padding: 2px 10px;
+		border: 1px dashed var(--ink);
+		font-size: 14px;
 	}
-	aside li span {
+	.areas a:hover {
+		background: var(--ink);
+		color: var(--paper);
+	}
+	.highlights {
+		display: grid;
+		align-content: start;
+		gap: 12px;
+		margin: 0;
+	}
+	.highlights div {
+		padding: 14px 16px;
+		border-top: 3px solid var(--ink);
+		background: rgb(17 17 16 / 0.04);
+	}
+	.highlights dt {
+		font-size: 14px;
 		color: var(--muted);
+	}
+	.highlights dd {
+		margin: 4px 0 0;
+		font-size: 28px;
+		font-weight: 700;
+		line-height: 1.2;
+		letter-spacing: -0.02em;
 	}
 
 	@media (max-width: 960px) {
-		.section,
 		.row {
 			grid-template-columns: 1fr;
+			gap: 24px;
 		}
-		.row {
-			gap: 20px;
-		}
-		aside {
-			display: none;
+		.highlights {
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 		}
 	}
 	@media (max-width: 720px) {
 		.section {
 			padding-top: 96px;
 		}
-		h3 {
-			font-size: 22px;
+		.row {
+			padding: 36px 0;
+		}
+		.highlights dd {
+			font-size: 24px;
 		}
 	}
 </style>
