@@ -6,28 +6,43 @@ import Raster from '../components/Raster.astro';
 import Tag from '../components/Tag.astro';
 import { profile } from '../data/profile';
 import Base from '../layouts/Base.astro';
-import { taskCount, taskGroups } from '../utils/project';
+import { taskGroups } from '../utils/project';
+import { url } from '../utils/url';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const rows = await Promise.all(
 	projects.map(async (project) => {
 		const { id, data } = project;
 		const groups = taskGroups((await render(project)).headings);
-		return { id, title: data.title, tagline: data.tagline, period: data.period, groups, tasks: taskCount(groups) };
+		const { title, tagline, company, scope, highlights, period } = data;
+		return { id, title, tagline, company, scope, highlights, period, groups };
 	}),
 );
+const titleOf = Object.fromEntries(rows.map((row) => [row.id, row.title]));
 ---
 
 <Base>
 	<Hero projectTitles={rows.map((row) => row.title)} />
-	<Raster text="BACKEND" />
 	<ProjectIndex rows={rows} />
+	<Raster text="BACKEND" />
 
 	<section id="about" class="section">
 		<h2 class="section-title">소개<span>ABOUT</span></h2>
-		<div class="intro">
-			{profile.intro.map((paragraph) => <p>{paragraph}</p>)}
-		</div>
+
+		<h3 class="sub label">How I work · {profile.principles.length}</h3>
+		<ol class="principles">
+			{
+				profile.principles.map(({ title, body }, index) => (
+					<li>
+						<p class="num">{String(index + 1).padStart(2, '0')}</p>
+						<div>
+							<h4>{title}</h4>
+							<p>{body}</p>
+						</div>
+					</li>
+				))
+			}
+		</ol>
 
 		<h3 class="sub label">Experience · {profile.experience.length}</h3>
 		<ol class="experience">
@@ -36,7 +51,9 @@ const rows = await Promise.all(
 					<li>
 						<div class="when">
 							<p class="period">{job.period}</p>
-							<p class="role">{job.role}</p>
+							<p class="role">
+								{job.role} · {job.duration}
+							</p>
 						</div>
 						<div>
 							<h4>{job.company}</h4>
@@ -46,6 +63,13 @@ const rows = await Promise.all(
 									<li>{item}</li>
 								))}
 							</ul>
+							{job.projects.length > 0 && (
+								<div class="links">
+									{job.projects.map((id) => (
+										<Tag href={url(`/projects/${id}/`)} label={titleOf[id]} />
+									))}
+								</div>
+							)}
 						</div>
 					</li>
 				))
@@ -55,10 +79,13 @@ const rows = await Promise.all(
 		<h3 class="sub label">Skills · {profile.skills.length}</h3>
 		<dl class="skills">
 			{
-				profile.skills.map(({ area, items }) => (
+				profile.skills.map(({ area, items, project }) => (
 					<div>
 						<dt>{area}</dt>
-						<dd>{items}</dd>
+						<dd>
+							{items}
+							{project && <a href={url(`/projects/${project}/`)}>{titleOf[project]} →</a>}
+						</dd>
 					</div>
 				))
 			}
@@ -71,6 +98,7 @@ const rows = await Promise.all(
 		<div class="links">
 			<Tag href={`mailto:${profile.email}`} prefix="@" label="email" />
 			<Tag href={profile.github} label="github" />
+			<Tag href={url(profile.resume)} label="resume.pdf" />
 		</div>
 	</section>
 </Base>
@@ -79,15 +107,8 @@ const rows = await Promise.all(
 	.section {
 		padding: 140px var(--pad) 0;
 	}
-	.intro {
-		display: grid;
-		gap: 16px;
-		max-width: 760px;
-		margin-top: 40px;
-		color: var(--ink-2);
-	}
 	.sub {
-		margin-top: 96px;
+		margin-top: 72px;
 		padding-bottom: 12px;
 		border-bottom: 1px solid var(--line);
 		font-weight: 400;
@@ -97,6 +118,33 @@ const rows = await Promise.all(
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+	.principles {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		column-gap: var(--gutter);
+	}
+	.principles > li {
+		display: grid;
+		grid-template-columns: 40px 1fr;
+		gap: 12px;
+		padding: 32px 0;
+		border-bottom: 1px dashed var(--line);
+	}
+	.principles .num {
+		font-family: var(--font-mono);
+		font-size: 15px;
+		color: var(--muted);
+		line-height: 1.6;
+	}
+	.principles h4 {
+		font-size: 20px;
+		line-height: 1.4;
+	}
+	.principles p:not(.num) {
+		margin-top: 10px;
+		color: var(--ink-2);
+		font-size: 16px;
 	}
 	.experience > li {
 		display: grid;
@@ -144,6 +192,9 @@ const rows = await Promise.all(
 		height: 6px;
 		border: 1px solid var(--ink);
 	}
+	.experience .links {
+		margin-top: 20px;
+	}
 	.skills {
 		margin: 0;
 	}
@@ -161,6 +212,17 @@ const rows = await Promise.all(
 	.skills dd {
 		margin: 0;
 	}
+	.skills dd a {
+		margin-left: 12px;
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		color: var(--muted);
+		white-space: nowrap;
+	}
+	.skills dd a:hover {
+		color: var(--ink);
+		text-decoration: underline;
+	}
 	.email {
 		display: inline-block;
 		margin-top: 40px;
@@ -177,10 +239,16 @@ const rows = await Promise.all(
 	}
 	.links {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 16px;
 		margin-top: 32px;
 	}
 
+	@media (max-width: 960px) {
+		.principles {
+			grid-template-columns: 1fr;
+		}
+	}
 	@media (max-width: 720px) {
 		.section {
 			padding-top: 96px;

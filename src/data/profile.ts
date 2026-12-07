@@ -1,83 +1,111 @@
-// Source: resume/resume_build/sections/00_profile.md, 02_experience.md, 03_technical_skills.md.
-// Keep wording in sync with those files. The phone number stays off the public site.
+// Site wording. It started from resume/resume_build/sections/ and now follows the v0.7 resume
+// (resume/resume_build/versions/writing_guide_sample/resume_draft.md); it may be reworded freely for the site.
+// The phone number stays off the public site, and so does any PDF that carries it.
 
 export const profile = {
 	name: '김용훈',
 	role: 'Python Backend Developer',
 	headline: { lead: '제품·운영 요구를', title: ['백엔드 시스템과', 'AI Agent 자동화로 연결합니다.'] },
 	summary:
-		'장애가 곧 비용이 되는 영역을 주로 맡아 왔습니다. 실패 지점을 추적할 수 있고 단계적으로 되돌릴 수 있는 구조를 먼저 설계합니다.',
-	intro: [
-		'Python·FastAPI/Django 기반 백엔드 개발자입니다. AI 미디어 생성 SaaS에서 생성 파이프라인·결제/크레딧·인증 도메인을, VPP 서비스에서 800+ 발전소 장비 통신 아키텍처를 설계·운영했습니다.',
-		'장애가 곧 비용이 되는 영역을 주로 맡아 왔습니다. 실패 지점을 추적할 수 있고 단계적으로 되돌릴 수 있는 구조를 먼저 설계합니다(생성 파이프라인 단계별 상태 추적, 모놀리식 → FastAPI 무중단 점진 이전).',
-		'Claude Code 기반 skills·hooks·멀티 에이전트 워크플로를 직접 설계해 팀 개발 워크플로로 도입했습니다(2인 · 누적 927세션).',
-		'요구를 기능 단위가 아닌 제품·운영 관점으로 재해석합니다. 쿠폰 요청은 가입·첫 결제 자동 지급 정책으로, 포인트 요청은 리텐션용 출석 보상(일·주·월 마일스톤)으로 확장했고, 운영 병목은 직무별 RBAC 위임으로 개발팀 의존을 줄였습니다.',
-		'모의해킹·보안 컨설팅 경험을 바탕으로 인증·인가와 입력 검증을 설계 단계에서 다룹니다.',
+		'생성 파이프라인, 결제, 장비 통신처럼 장애가 곧 비용이 되는 백엔드를 설계하고 운영합니다. 출시한 뒤에는 함께 설계한 지표로 결과를 확인합니다.',
+	// Scale of what this person has run. Results live on the project rows, so none repeat here.
+	scale: [
+		{ value: '6년', label: '백엔드 3년 · 보안 컨설팅 3년' },
+		{ value: '월 30만 건', label: 'Genvas 이미지 생성' },
+		{ value: '2만 명', label: 'Tynt 누적 가입 · 백엔드 단독' },
+		{ value: '800여 대', label: '에너닷 원격 운영 장비' },
+	],
+	principles: [
+		{
+			title: '실패 지점을 남기고, 되돌릴 길부터 만듭니다',
+			body: 'Genvas 백엔드를 FastAPI로 옮길 때 전면 재작성 대신 도메인 단위 6단계 점진 이전을 택하고, 단계마다 라우팅만 되돌리는 롤백 경로를 먼저 마련했습니다. 생성 파이프라인은 최종 상태만 덮어쓰던 구조를 단계별 상태 이력으로 바꿔 어느 단계에서 왜 실패했는지 남게 했습니다.',
+		},
+		{
+			title: '요구를 기능이 아니라 정책과 지표로 다시 읽습니다',
+			body: '쿠폰 요청은 가입·첫 결제 자동 지급 정책으로, 포인트 요청은 리텐션용 출석 보상으로 넓혔습니다. 기능과 함께 측정할 지표를 설계하고, Tynt에서는 그 지표로 세운 가설로 기획·마케팅과 랜딩을 개편하고 같은 퍼널로 전후를 비교했습니다.',
+		},
+		{
+			title: '팀 규칙은 사람에게도 에이전트에게도 검증 단계로 강제합니다',
+			body: '프롬프트로 전한 규칙은 긴 세션에서 지켜지지 않아, 작업 시작·실행 직전·종료 시점에 게이트를 두는 AI Agent 개발 환경을 만들어 팀 표준으로 도입했습니다. 백엔드 코드 리뷰 기준, 장애 대응 절차, 신규 입사자 온보딩 문서도 같은 방식으로 정리했습니다.',
+		},
+		{
+			title: '보안은 설계 단계에서 다룹니다',
+			body: '3년간 웹·모바일 모의해킹과 인증 컨설팅을 하며 인증·인가 우회가 어디서 생기는지 봐 왔습니다. 인증·권한·입력 검증을 설계 단계에서 정하고, 에너닷에서는 장비 IoT 보안인증을 직접 취득했습니다.',
+		},
 	],
 	email: 'mirue104@gmail.com',
 	github: 'https://github.com/Jena-K',
+	// Phone-free print of the v0.7 resume, kept in public/.
+	resume: '/kim-yonghun-resume.pdf',
 	experience: [
 		{
 			company: '라이언로켓',
 			role: 'Backend Developer',
 			period: '2025.08 ~ 2026.05',
-			about: '웹툰 작가 협업 AI 서비스(Genvas)·AI 사진/프로필 생성 서비스(Tynt)를 운영하는 AI 미디어 생성 SaaS 기업',
+			duration: '10개월',
+			about: 'AI 미디어 생성 SaaS — 웹툰 제작 플랫폼 Genvas, AI 프로필 앱 Tynt',
 			work: [
-				'Python(FastAPI·Django)·Celery·PostgreSQL 환경에서의 AI 생성 파이프라인 및 결제/크레딧·인증 도메인 개발',
-				'Genvas Django 모놀리식의 FastAPI 점진 이전, 분산 서버·DB·검색 인프라 무중단 통합',
-				'Tynt 백엔드 기획·출시·운영 (React 웹·Flutter 앱 포함) 및 GA4·Clarity 기반 행동 데이터 분석',
-				'운영 백오피스 권한(RBAC) 체계 설계 및 직무별 운영 위임',
-				'Claude Code 기반 AI Agent 개발 워크플로 설계 및 팀 도입',
+				'Go·Django·FastAPI 세 스택으로 나뉜 백엔드의 단일 스택 전환과 인프라 통합 기술 결정',
+				'신규 서비스 Tynt의 백엔드를 기획·기술 선정부터 출시·운영까지 단독으로 맡고 전환 지표 설계',
+				'AI 이미지 생성 파이프라인 설계·운영, 외부 생성 모델 연동과 장애 대응',
+				'결제·크레딧·쿠폰 도메인 설계, 결제 데이터의 메인 DB 통합 이관',
+				'백엔드 코드 리뷰 기준·장애 대응 절차·신규 입사자 온보딩 문서 수립',
+				'AI Agent 개발 워크플로 설계와 팀 사용 기준 수립, 백엔드에서 검증한 뒤 개발팀 전체로 도입',
 			],
+			projects: ['genvas', 'tynt', 'ai-agent-workflow'],
 		},
 		{
 			company: '에너닷',
 			role: 'System / Backend Developer',
 			period: '2024.05 ~ 2025.01',
-			about: '발전소 장비 800+대를 연동하는 친환경 발전소 전력망 중계(VPP) 서비스',
+			duration: '9개월',
+			about: '소규모 친환경 발전소 약 500곳을 묶어 전력 거래를 중개하는 가상발전소(VPP) 서비스',
 			work: [
-				'Python(FastAPI)·MQTT·Redis MQ 환경에서의 발전소 장비 통신 아키텍처 설계',
-				'RSSH 직접 연결·메시지 큐 비동기 처리로 원격 제어 이원화 (원격 접속 라이선스 비용 약 80% 절감)',
-				'벤더별 RTU 프로토콜의 공통 메시지 모델 추상화 및 비동기 자동 수집 전환',
-				'장비 운영 통합 백오피스(Vue3) 구축 (운영 인력 약 1/3 감축)',
-				'발전 설비·서버 간 통신 중계기 개발 및 IoT 보안인증 취득',
+				'발전소 장비 통신 아키텍처 설계·기술 선정, 장비 데이터 수집 서버 운영',
+				'신규 벤더 장비 연동 표준과 메시지 규격 문서 수립',
+				'장비 원격 제어·일괄 작업 자동화와 운영 통합 백오피스 구축',
+				'보안 컨설팅 경험을 살려 장비 IoT 보안인증 취득',
+				'운영 담당과 장비 장애 알림·현장 대응 절차 수립',
 			],
+			projects: ['enerdot'],
 		},
 		{
 			company: '솔로몬텍',
 			role: 'Platform Backend Developer',
 			period: '2022.03 ~ 2023.04',
-			about: '임직원 550명(외주 300명 별도) 규모의 CRM 전략·구축 컨설팅 기업',
+			duration: '1년 2개월',
+			about: 'CRM 구축 컨설팅 기업(임직원 550명) — 현대자동차 북미 법인 통합 CRM 구축 프로젝트(딜러 800여 곳 · 고객 2,000만+ 건)',
 			work: [
-				'현대자동차 북미 법인 CRM 구축 프로젝트 참여 — 고객 정보 통합 DB·연동 API 개발',
-				'Salesforce(Apex·LWC)·PostgreSQL·Oracle 환경에서의 통합 DB(EAV 모델)·Stored Procedure 설계',
-				'동적 쿼리 구조와 호출 정의서 배포로 스키마 변경 요청 주당 30→5건 감소',
-				'SP 코드 리뷰 주도 및 주요 SP 평균 실행 시간 약 30초→2초 이내 단축',
-				'매핑·API 정의서 버전 관리 도입',
+				'딜러·판매·정비 시스템에 흩어진 고객 정보 2,000만+ 건의 통합 DB 설계·구축',
+				'Salesforce·Oracle·PostgreSQL 간 고객 데이터 연동 API 설계, 현지 IT·Salesforce 파트너와 연동 명세 관리',
+				'스키마 변경 없이 고객 속성을 늘리는 데이터 모델(EAV) 설계로 스키마 변경 요청 주당 30 → 5건',
+				'DB 로직 코드 리뷰 체계 수립, 주요 Stored Procedure 평균 실행 시간 약 30초 → 2초 이내',
 			],
+			projects: [],
 		},
 		{
-			company: '정보보안 컨설팅',
+			company: '에스케이쉴더스 · 오렌지씨큐리티 · 이노시큐리티',
 			role: '모의해킹 / 보안 컨설턴트',
 			period: '2019.03 ~ 2022.01',
-			about: '에스케이쉴더스 · 오렌지씨큐리티 · 이노시큐리티',
+			duration: '2년 11개월',
+			about: '금융·공공·커머스 고객사 약 30곳 대상 모의해킹·취약점 진단·인증 컨설팅',
 			work: [
-				'웹·앱 모의해킹 및 인프라 취약점 진단 — SQL Injection·XSS·인증/인가 우회 등 재현, 개선 가이드 작성',
-				'ISMS/ISO27001 인증 컨설팅 — 운영 정책·기술 통제 항목 검토',
+				'웹·모바일 서비스 모의해킹, 인증·인가·세션 취약점 중심 진단과 개발팀 개선 가이드 작성',
+				'반복 점검 항목을 Python 자동화 도구로 만들어 팀 표준 점검 도구로 배포',
+				'개발팀 조치 결과 재진단, 반복되는 취약점 유형별 시큐어 코딩 가이드 정리',
+				'서버·DB·네트워크 인프라 취약점 진단, ISMS·ISO27001 인증 심사 대응',
 			],
+			projects: [],
 		},
 	],
 	skills: [
-		{ area: 'Backend / API', items: 'Python, FastAPI, Django/DRF, SQLAlchemy, DDD/CQRS, OAuth/JWT/RBAC' },
-		{
-			area: 'Data / Async / Infra',
-			items: 'PostgreSQL, Alembic, Redis, Celery, MQTT, Elasticsearch, AWS S3/RDS/EC2/CloudFront, Docker, Linux, Grafana',
-		},
-		{ area: 'AI / Generation', items: 'Grok, Nano Banana, Replicate, Fal' },
-		{ area: 'AI / Workflow', items: 'Claude Code, Claude API, skills/rules/hooks, multi-agent orchestration' },
-		{ area: 'Dev / Collaboration', items: 'pytest, Playwright, Swagger, Sentry, GitHub Actions(CI/CD)' },
-		{ area: 'Analytics', items: 'GA4, GTM, Clarity' },
-		{ area: 'Security', items: '웹·앱 모의해킹, OWASP Top 10, ISMS/ISO27001' },
+		{ area: 'Backend', items: 'Python, FastAPI, Django/DRF, SQLAlchemy·Alembic, Celery, Clean Architecture·DDD', project: 'genvas' },
+		{ area: 'Data / Infra', items: 'PostgreSQL, Oracle, Redis, MQTT, AWS(ECS·EKS·RDS·S3·CloudFront)', project: 'enerdot' },
+		{ area: 'DevOps / Tools', items: 'GitHub Actions(CI/CD), Terraform, Docker, Sentry·Grafana, pytest·Playwright' },
+		{ area: '생성 모델 연동', items: 'Grok·Nano Banana·Replicate·Fal을 설정 등록과 공통 어댑터 하나로 연동', project: 'genvas' },
+		{ area: 'AI 개발 워크플로', items: 'Claude Code(skill·hook·subagent), 멀티 에이전트 오케스트레이션, git worktree', project: 'ai-agent-workflow' },
+		{ area: 'Analytics', items: 'GA4, GTM, Clarity — 웹·앱 공통 이벤트 명세와 퍼널 설계', project: 'tynt' },
+		{ area: 'Security', items: '인증·인가 설계, 시큐어 코딩, 모의해킹·취약점 진단, ISMS·ISO27001' },
 		{ area: 'Frontend (협업 수준)', items: 'React, Vue 3, Flutter' },
 	],
 };

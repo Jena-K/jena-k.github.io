@@ -7,7 +7,7 @@ interface Props {
 }
 
 const { projectTitles } = Astro.props;
-const { headline, summary } = profile;
+const { headline, summary, scale } = profile;
 ---
 
 <section class="hero">
@@ -16,6 +16,16 @@ const { headline, summary } = profile;
 		<h1>{headline.title[0]}<br />{headline.title[1]}</h1>
 	</div>
 	<p class="summary">{summary}</p>
+	<dl class="scale">
+		{
+			scale.map(({ value, label }) => (
+				<div>
+					<dt>{label}</dt>
+					<dd>{value}</dd>
+				</div>
+			))
+		}
+	</dl>
 	<a class="cta" href={url('/#projects')}>
 		<span class="field"><b>/projects</b><span>{projectTitles.join(' · ')}</span></span>
 		<span class="button"><i></i><span>프로젝트 보기</span></span>
@@ -57,12 +67,41 @@ const { headline, summary } = profile;
 		align-self: end;
 		color: var(--ink-2);
 	}
+	.scale {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		margin: 56px 0 0;
+		border-top: 1px solid var(--line);
+	}
+	.scale div {
+		display: flex;
+		flex-direction: column-reverse;
+		justify-content: flex-end;
+		gap: 4px;
+		padding: 20px 20px 0 0;
+	}
+	.scale div + div {
+		padding-left: 20px;
+		border-left: 1px dashed var(--line);
+	}
+	.scale dd {
+		margin: 0;
+		font-size: clamp(26px, 2.6vw, 38px);
+		font-weight: 700;
+		line-height: 1.1;
+		letter-spacing: -0.03em;
+	}
+	.scale dt {
+		font-size: 14px;
+		color: var(--muted);
+	}
 	.cta {
 		grid-column: 1 / -1;
 		display: grid;
 		grid-template-columns: 1fr var(--aside);
 		column-gap: var(--gutter);
-		margin-top: 72px;
+		margin-top: 48px;
 	}
 	.field {
 		display: flex;
@@ -113,6 +152,18 @@ const { headline, summary } = profile;
 		}
 		.summary {
 			margin-top: 24px;
+		}
+		.scale {
+			grid-template-columns: repeat(2, 1fr);
+			margin-top: 40px;
+		}
+		/* Starts the second row, so it drops the divider. Matches `div + div` to outrank it. */
+		.scale div + div:nth-child(3) {
+			padding-left: 0;
+			border-left: 0;
+		}
+		.scale div {
+			padding-bottom: 16px;
 		}
 		.button {
 			margin-top: 16px;
