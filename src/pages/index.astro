@@ -14,8 +14,8 @@ const rows = await Promise.all(
 	projects.map(async (project) => {
 		const { id, data } = project;
 		const groups = taskGroups((await render(project)).headings);
-		const { title, tagline, company, scope, highlights, period } = data;
-		return { id, title, tagline, company, scope, highlights, period, groups };
+		const { title, tagline, company, scope, team, highlights, period } = data;
+		return { id, title, tagline, company, scope, team, highlights, period, groups };
 	}),
 );
 const titleOf = Object.fromEntries(rows.map((row) => [row.id, row.title]));
@@ -32,12 +32,19 @@ const titleOf = Object.fromEntries(rows.map((row) => [row.id, row.title]));
 		<h3 class="sub label">How I work · {profile.principles.length}</h3>
 		<ol class="principles">
 			{
-				profile.principles.map(({ title, body }, index) => (
+				profile.principles.map(({ title, body, links }, index) => (
 					<li>
 						<p class="num">{String(index + 1).padStart(2, '0')}</p>
 						<div>
 							<h4>{title}</h4>
 							<p>{body}</p>
+							{links.length > 0 && (
+								<div class="links">
+									{links.map(({ label, href }) => (
+										<Tag href={url(href)} label={label} />
+									))}
+								</div>
+							)}
 						</div>
 					</li>
 				))
@@ -192,6 +199,7 @@ const titleOf = Object.fromEntries(rows.map((row) => [row.id, row.title]));
 		height: 6px;
 		border: 1px solid var(--ink);
 	}
+	.principles .links,
 	.experience .links {
 		margin-top: 20px;
 	}

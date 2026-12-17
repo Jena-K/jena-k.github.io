@@ -12,7 +12,7 @@ export async function getStaticPaths() {
 }
 
 const { project } = Astro.props;
-const { title, tagline, summary, company, role, period, stack, order } = project.data;
+const { title, tagline, summary, company, role, period, stack, scale, order } = project.data;
 const { Content, headings } = await render(project);
 const groups = taskGroups(headings);
 ---
@@ -38,6 +38,22 @@ const groups = taskGroups(headings);
 			<dt class="label">Stack</dt>
 			<dd><ul>{stack.map((item) => <li>{item}</li>)}</ul></dd>
 		</div>
+		{
+			scale && (
+				<div class="scale">
+					<dt class="label">Scale</dt>
+					<dd>
+						<ul>
+							{scale.map(({ label, value }) => (
+								<li>
+									<span>{label}</span> {value}
+								</li>
+							))}
+						</ul>
+					</dd>
+				</div>
+			)
+		}
 	</dl>
 
 	<div class="body">
@@ -99,13 +115,23 @@ const groups = taskGroups(headings);
 	.facts dd {
 		margin: 6px 0 0;
 	}
-	.stack ul {
+	.stack ul,
+	.scale ul {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px;
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+	.scale {
+		grid-column: 1 / -1;
+	}
+	.scale ul {
+		column-gap: 28px;
+	}
+	.scale span {
+		color: var(--muted);
 	}
 	.stack li {
 		border: 1px dashed var(--ink);

@@ -14,6 +14,10 @@ const projects = defineCollection({
 		role: z.string(),
 		// What this person owned on the project, in one line. Shown on the home index.
 		scope: z.string(),
+		// What this person left the team (standards, docs, tools), in one line. Shown under scope on the home index.
+		team: z.string().optional(),
+		// Size of the system the project ran at. Shown in the project page facts.
+		scale: z.array(z.object({ label: z.string(), value: z.string() })).optional(),
 		// Headline results for the home index, best first.
 		highlights: z.array(z.object({ label: z.string(), value: z.string() })).min(1).max(3),
 		period: z.object({ start: yearMonth, end: yearMonth.nullable() }),
