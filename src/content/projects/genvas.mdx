@@ -221,6 +221,7 @@ Django로 만든 1세대 백엔드(genvas-api)를 대체하는 FastAPI 백엔드
 
 <Decision
 	id="genvas-infra-cutover"
+	note="three-stacks-to-one"
 	title="인프라 통합 전환 방식"
 	context="서비스 초기에 기능별로 띄운 인스턴스·DB·검색 클러스터가 트래픽에 비해 과하게 나뉘어, 고정 비용과 운영 대상이 큼"
 	options={[
@@ -260,6 +261,7 @@ Django로 만든 1세대 백엔드(genvas-api)를 대체하는 FastAPI 백엔드
 
 <Decision
 	id="genvas-single-stack"
+	note="three-stacks-to-one"
 	title="백엔드 단일 스택 전환 방식"
 	context="Go·Django·FastAPI 세 스택이라 배포·모니터링·온보딩을 세 벌로 유지"
 	options={[
