@@ -1,5 +1,6 @@
 ---
 import Figure from './Figure.astro';
+import NoteLink from './NoteLink.astro';
 
 interface Option {
 	name: string;
@@ -17,7 +18,7 @@ interface Props {
 	note?: string;
 }
 
-const { id, title, context, options, criteria, result } = Astro.props;
+const { id, title, context, options, criteria, result, note } = Astro.props;
 
 const chosenCount = options.filter((option) => option.chosen).length;
 if (options.length < 2 || chosenCount !== 1) {
@@ -58,6 +59,7 @@ if (options.length < 2 || chosenCount !== 1) {
 			)
 		}
 	</dl>
+	{note && <NoteLink note={note} owner={`Decision "${id}"`} />}
 </Figure>
 
 <style>

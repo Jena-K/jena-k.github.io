@@ -1,0 +1,60 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../utils/note';
+import { url } from '../utils/url';
+
+interface Props {
+	notes: CollectionEntry<'notes'>[];
+}
+
+const { notes } = Astro.props;
+---
+
+<ol class="notes">
+	{
+		notes.map(({ id, data }) => (
+			<li>
+				<a href={url(`/notes/${id}/`)}>
+					<time class="label" datetime={data.date}>
+						{formatDate(data.date)}
+					</time>
+					<span>{data.title}</span>
+				</a>
+			</li>
+		))
+	}
+</ol>
+
+<style>
+	.notes {
+		margin: 28px 0 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--line);
+	}
+	a {
+		display: grid;
+		grid-template-columns: 120px 1fr;
+		align-items: baseline;
+		gap: var(--gutter);
+		padding: 20px 0;
+		border-bottom: 1px dashed var(--line);
+	}
+	span {
+		font-size: 20px;
+		font-weight: 650;
+		line-height: 1.4;
+		letter-spacing: -0.02em;
+	}
+	a:hover span {
+		text-decoration: underline;
+		text-underline-offset: 5px;
+	}
+
+	@media (max-width: 720px) {
+		a {
+			grid-template-columns: 1fr;
+			gap: 4px;
+		}
+	}
+</style>

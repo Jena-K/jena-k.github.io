@@ -74,6 +74,7 @@ Django로 만든 1세대 백엔드(genvas-api)를 대체하는 FastAPI 백엔드
 
 <Incident
 	id="genvas-model-outage"
+	note="external-model-outage"
 	title="외부 모델 하나의 지연으로 전체 생성이 멈춘 장애"
 	symptom="외부 생성 모델 하나가 지연되자 모든 모델의 생성이 멈춤"
 	cause="모든 모델이 큐 하나를 공유해, 지연된 모델의 작업이 워커를 모두 점유한 것으로 특정"
@@ -220,6 +221,7 @@ Django로 만든 1세대 백엔드(genvas-api)를 대체하는 FastAPI 백엔드
 
 <Decision
 	id="genvas-infra-cutover"
+	note="three-stacks-to-one"
 	title="인프라 통합 전환 방식"
 	context="서비스 초기에 기능별로 띄운 인스턴스·DB·검색 클러스터가 트래픽에 비해 과하게 나뉘어, 고정 비용과 운영 대상이 큼"
 	options={[
@@ -259,6 +261,7 @@ Django로 만든 1세대 백엔드(genvas-api)를 대체하는 FastAPI 백엔드
 
 <Decision
 	id="genvas-single-stack"
+	note="three-stacks-to-one"
 	title="백엔드 단일 스택 전환 방식"
 	context="Go·Django·FastAPI 세 스택이라 배포·모니터링·온보딩을 세 벌로 유지"
 	options={[
