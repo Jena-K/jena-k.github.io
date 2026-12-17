@@ -5,6 +5,11 @@ summary: 가입 작가 약 1만 명이 월 약 30만 건의 이미지를 생성�
 company: 라이언로켓
 role: Backend Developer
 scope: 백엔드 아키텍처·기술 결정, FastAPI 백엔드 주 개발자, 운영 어드민 단독 개발
+team: 백엔드 코드 리뷰 기준·장애 대응 절차·신규 입사자 온보딩 문서 수립
+scale:
+  - { label: 가입 작가, value: 약 1만 명 }
+  - { label: 월 이미지 생성, value: 약 30만 건 }
+  - { label: 외부 생성 모델, value: 4종 }
 highlights:
   - { label: 생성 실패율, value: 약 10% → 1%대 }
   - { label: AWS 비용, value: 약 70% 절감 }
@@ -28,8 +33,10 @@ stack:
 order: 1
 ---
 
+import Decision from '../../components/diagram/Decision.astro';
 import Figure from '../../components/diagram/Figure.astro';
 import Flow from '../../components/diagram/Flow.astro';
+import Incident from '../../components/diagram/Incident.astro';
 import Lanes from '../../components/diagram/Lanes.astro';
 import Metrics from '../../components/diagram/Metrics.astro';
 
@@ -46,10 +53,8 @@ Django로 만든 1세대 백엔드(genvas-api)를 대체하는 FastAPI 백엔드
 생성 한 건은 마네킹부터 얼굴보정까지 여섯 단계를 차례로 거친다. 최종 상태만 덮어쓰는 구조라 어느 단계에서 왜 실패했는지 남지 않았다. {/* ev: assumed rationale (recommended, no evidence; user-approved 2026-10-22) */}
 
 - BE·Worker 간 연동 호출을 6→2단계로 간소화하고 서버 역할별 책임을 분리해 중복 로직·불필요한 호출 제거
-- 태스크 단위 로그와 상태 변경 이력을 쌓는 이벤트 기반 상태 추적으로 재구축 {/* ev: assumed rationale (recommended, no evidence; user-approved 2026-10-22); celery_task_logs = genvas-renewal-api app/core/celery/adapter.py */}
 - 체인마다 워크플로 ID(UUID v7) 하나를 발급하고, 단계 번호·큐·태스크·인자를 celery_task_logs에 생성물(service_table·service_id) 기준 색인으로 저장해 레거시 v2 생성물과 v5 에셋을 한 테이블에서 조회 {/* ev: genvas-renewal-api app/core/celery/adapter.py send_tasks, app/core/celery/models/celery_task_log.py, app/core/celery/services/unified_celery_task_log_service.py (4e8cb9fe2) */}
 - 워커 콜백이 로그보다 먼저 도착하는 경쟁 상태를 막으려고, 로그를 DB에 저장한 뒤에 체인을 전송 {/* ev: genvas-renewal-api app/core/celery/adapter.py send_tasks (save to DB before sending, callback race) */}
-- 원인 불명의 실패를 단계 단위로 추적·조치해 **생성 실패율 약 10%→1%대**
 
 <Figure n="01" title="생성 단계를 워커 체인으로 격리하고 단계마다 상태를 기록">
 	<Flow label="비동기 워커 체인" steps={['마네킹', '캐릭터', '업스케일', '선화', '채색', '얼굴보정']} />
@@ -64,6 +69,18 @@ Django로 만든 1세대 백엔드(genvas-api)를 대체하는 FastAPI 백엔드
 	/>
 	<Metrics items={[{ label: 'BE·Worker 간 연동 호출', value: '6 → 2단계' }, { label: '생성 실패율', value: '약 10% → 1%대' }]} />
 </Figure>
+
+{/* ev: resume/resume_build/versions/writing_guide_sample/resume_draft.md (v0.7) Genvas 1 */}
+
+<Incident
+	id="genvas-model-outage"
+	title="외부 모델 하나의 지연으로 전체 생성이 멈춘 장애"
+	symptom="외부 생성 모델 하나가 지연되자 모든 모델의 생성이 멈춤"
+	cause="모든 모델이 큐 하나를 공유해, 지연된 모델의 작업이 워커를 모두 점유한 것으로 특정"
+	mitigation="해당 모델 차단, 대기 작업 환불"
+	fix="모델별 큐 분리. 로그 수집 보강으로는 실패 유형을 태스크 단위로 집계할 수 없어, 최종 상태만 덮어쓰던 기록을 상태 변경 이력 이벤트로 바꿔 실패 단계·사유를 남김. 주요 실패 유형에는 단계별 재시도·사전 검증 추가"
+	result="외부 모델 장애가 나도 해당 모델만 격리, 생성 실패율 약 10% → 1%대"
+/>
 
 ### 외부 생성 모델 호출을 테마별 설정(model_config: 태스크·큐·파라미터)과 공통 Celery 어댑터로 추상화
 
@@ -190,15 +207,40 @@ Django로 만든 1세대 백엔드(genvas-api)를 대체하는 FastAPI 백엔드
 
 ## 아키텍처·인프라
 
-### 과도하게 분산됐던 서버·DB·검색 인프라를 운영 중단 없이 통합·이전
+### 과도하게 분산됐던 서버·DB·검색 인프라를 통합·이전
 
 레시피 검색은 별도 Elasticsearch 클러스터가 맡았고, 결제 데이터는 도메인 격리를 위해 만든 별도 결제 DB에 있었다. 레시피 태그는 콤마로 이은 문자열로 저장한 뒤 ES 인덱스로 필터링하고 가중치 점수로 정렬했다. {/* ev: genvas-renewal-api docs/RECIPE_ELASTICSEARCH_TO_POSTGRESQL_MIGRATION.md §1.1, §2; b27bf9385 Motivation (separate PAYMENT_DB for bounded context isolation) */}
 
-- Elasticsearch 레시피 검색(11만 행)을 PostgreSQL GIN 인덱스로 이전해 별도 검색 클러스터를 없애고 정렬 기준을 단순화 {/* ev: genvas-renewal-api docs/RECIPE_ELASTICSEARCH_TO_POSTGRESQL_MIGRATION.md (author/executed user-confirmed 2026-10-22) */}
-- 태그 문자열을 배열 컬럼으로 바꾸고 GIN 인덱스를 걸어, 태그 OR 조건은 배열 겹침, AND 조건은 배열 포함 연산자로 처리 {/* ev: RECIPE_ELASTICSEARCH_TO_POSTGRESQL_MIGRATION.md §2.1, §3 Phase 1; a4e47daf9 (tags array) */}
+- 레시피 태그 문자열을 배열 컬럼으로 바꾸고 PostgreSQL GIN 인덱스를 걸어, 태그 OR 조건은 배열 겹침, AND 조건은 배열 포함 연산자로 처리하고 정렬 기준은 단순화 {/* ev: genvas-renewal-api docs/RECIPE_ELASTICSEARCH_TO_POSTGRESQL_MIGRATION.md §2.1, §3 Phase 1 (author/executed user-confirmed 2026-10-22); a4e47daf9 (tags array) */}
 - 엔드포인트·쿼리 파라미터·응답 스키마는 그대로 두고 내부 구현만 바꿔 프론트 수정 없이 전환하고, 기존 ES 코드 브랜치 보존과 Alembic downgrade로 롤백 경로 확보 {/* ev: RECIPE_ELASTICSEARCH_TO_POSTGRESQL_MIGRATION.md §6, §9 */}
 - 결제 전용 DB를 메인 DB로 합친 뒤 접속 설정 5종을 지우고, 이전·검증 스크립트 25개는 롤백 참고용으로 보관 {/* ev: b27bf9385 */}
 - **AWS 비용 약 70% 절감**
+
+{/* ev: resume/resume_build/versions/writing_guide_sample/resume_draft.md (v0.7) Genvas 4 */}
+
+<Decision
+	id="genvas-infra-cutover"
+	title="인프라 통합 전환 방식"
+	context="서비스 초기에 기능별로 띄운 인스턴스·DB·검색 클러스터가 트래픽에 비해 과하게 나뉘어, 고정 비용과 운영 대상이 큼"
+	options={[
+		{ name: '이중 쓰기 전환', verdict: '전환 복잡도를 져야 함' },
+		{ name: '사전 공지한 새벽 점검 창 2회', verdict: 'DB 통합·전환을 두 번에 묶어 검증 시간 확보', chosen: true },
+	]}
+	criteria="야간 트래픽이 낮은 B2B 서비스라, 전환 복잡도보다 검증 시간을 우선"
+	result="운영 대상 인스턴스 7 → 2, DB 3 → 1"
+/>
+
+<Decision
+	id="genvas-recipe-search"
+	title="레시피 검색 방식"
+	context="레시피 검색을 별도 Elasticsearch 클러스터가 맡음"
+	options={[
+		{ name: 'Elasticsearch 클러스터 유지', verdict: '클러스터의 고정 비용과 운영 대상이 그대로 남음' },
+		{ name: 'PostgreSQL 인덱스 검색', verdict: '이 규모에는 인덱스 검색으로 충분', chosen: true },
+	]}
+	criteria="데이터 규모(레시피 11만 행)에 별도 검색 클러스터가 필요한가"
+	result="별도 검색 클러스터 제거"
+/>
 
 ### Django 모놀리식을 FastAPI 기반 Clean Architecture/DDD 구조로 재편해 도메인 경계로 책임을 계층 분리
 
@@ -207,8 +249,22 @@ Django로 만든 1세대 백엔드(genvas-api)를 대체하는 FastAPI 백엔드
 레거시 기능은 v2·v3 모듈과 앱 루트의 auth·credits·train 같은 디렉터리에 흩어져 있었다. 공통 모듈에 v5 전용 믹스인·유틸이 섞여 들어가, 공통 모듈과 v5 모듈이 서로를 참조하는 순환 의존도 생겼다. {/* ev: genvas-renewal-api record F2; 461a8ddfd (app/auth, app/credits, app/train moved to app/legacy); edc13ceab (v5 mixins/utils in common caused circular imports) */}
 
 - 표현(router) → 애플리케이션(Commands·Queries) → 도메인 → 인프라 계층으로 나누고, 쓰기와 읽기를 CQRS로 분리 {/* ev: genvas-renewal-api record F1 (0aca147f4, c6272a6f3, 6c771312f) */}
-- 일괄 전환 대신 6단계 점진 이전으로 단계마다 롤백할 수 있게 진행하고, pytest 회귀·Playwright E2E로 단계별 동작 검증 {/* ev: assumed rationale (recommended, no evidence; user-approved 2026-10-22) */}
+- 단계마다 pytest 회귀·Playwright E2E로 동작 검증 {/* ev: assumed rationale (recommended, no evidence; user-approved 2026-10-22) */}
 - 공통 모듈부터 옮기고 v5 모듈, 레거시 모듈 순으로 격리한 뒤 원본 삭제와 호환 별칭 제거로 마무리했고, v5 모듈을 옮기는 단계에서만 529개 파일의 import 664곳 갱신 {/* ev: b40d6a001 (phase2), 968e26ba8 (phase3, 664 changes across 529 files), 461a8ddfd (phase4), d49714f44 (phase5), bab6480b5 (phase6) */}
 - 첫 이전 단계에서 옛 import 경로를 받아 주는 호환 별칭을 두고, 마지막 단계에서 남은 83개 파일을 새 경로로 고친 뒤 별칭 제거 {/* ev: b40d6a001 (backward compatibility aliases in app/__init__.py), bab6480b5 (83 files) */}
 - v5 전용 믹스인·유틸을 v5 전용 공통 모듈로 떼어 순환 의존을 끊고, 용도가 다른 커맨드 기반 클래스 두 벌(Celery로 비동기 생성하는 리소스 커맨드, DB만 바꾸는 CQRS 커맨드)을 남기는 이유는 ADR로 기록 {/* ev: edc13ceab; dfffca89c docs/ADR_COMMON_MODULE_ARCHITECTURE.md */}
 - **운영 중단 없이 10+ 도메인 모듈(인증·크레딧·결제·구독 등)로 전환**
+
+{/* ev: resume/resume_build/versions/writing_guide_sample/resume_draft.md (v0.7) Genvas 3 */}
+
+<Decision
+	id="genvas-single-stack"
+	title="백엔드 단일 스택 전환 방식"
+	context="Go·Django·FastAPI 세 스택이라 배포·모니터링·온보딩을 세 벌로 유지"
+	options={[
+		{ name: '전면 재작성', verdict: '운영 중인 기능을 멈춰야 함' },
+		{ name: '6단계 점진 이전', verdict: '문제가 생기면 그 단계의 라우팅만 되돌림', chosen: true },
+	]}
+	criteria="운영 중인 기능을 멈추지 않고, 단계마다 되돌릴 경로가 있는가"
+	result="배포 파이프라인·모니터링 3벌 → 1벌, 신규 기능 배포 주기 약 2주 → 1주"
+/>

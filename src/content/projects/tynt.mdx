@@ -5,6 +5,10 @@ summary: 사진 한 장으로 AI 프로필·화보를 만드는 B2C 앱(웹·iOS
 company: 라이언로켓
 role: Backend Developer
 scope: 백엔드 단독 — 기술 선정·아키텍처, 생성·결제·인증 도메인, 측정 지표 설계, 출시·운영
+team: 웹·앱 공통 이벤트 명세·퍼널, 담당 부서에 운영을 넘기는 직무별 백오피스 권한 체계
+scale:
+  - { label: 누적 가입, value: 약 2만 명 }
+  - { label: 클라이언트, value: 웹·iOS·Android }
 highlights:
   - { label: 랜딩 → 가입 전환율, value: 약 1.5배 }
   - { label: 상태 조회 요청, value: 최대 1/50 }
@@ -27,6 +31,7 @@ stack:
 order: 2
 ---
 
+import Decision from '../../components/diagram/Decision.astro';
 import Figure from '../../components/diagram/Figure.astro';
 import Flow from '../../components/diagram/Flow.astro';
 import Lanes from '../../components/diagram/Lanes.astro';
@@ -39,6 +44,20 @@ Tynt는 사용자가 고른 컨셉에 맞춰 본인 사진으로 AI 프로필·�
 
 백엔드 개발자로 사업 초기 타겟 분석·기획부터 출시·운영까지 백엔드를 설계·구축했다. {/* ev: sections 05_projects.md Tynt 개요; role user-confirmed 2026-10-22 */} 생성 상태 조회, Aura 요율, 쿠폰, 관리자 권한, 운영 분석 API를 설계했고, 웹과 백오피스 저장소에서도 이 기능들의 화면을 직접 연결했다. {/* ev: owner commits 6de07195a (bulk polling spec), 4d7d508af (Aura rates BE Q&A docs), c435f43cc (coupon conventions), 0ad566b17 (RBAC), f8380e6ff (analytics) */}
 
+{/* ev: resume/resume_build/versions/writing_guide_sample/resume_draft.md (v0.7) Tynt 1 */}
+
+<Decision
+	id="tynt-single-service"
+	title="백엔드 서비스 구조"
+	context="생성·결제·인증 도메인을 담을 웹·앱 공통 백엔드를 백엔드 1명이 설계·운영"
+	options={[
+		{ name: '서비스별 분리', verdict: '운영할 배포·모니터링 대상이 늘어남' },
+		{ name: '단일 서비스와 모듈 경계', verdict: '도메인은 모듈 경계로만 나누고 Genvas에서 검증한 FastAPI·Celery 구조 재사용', chosen: true },
+	]}
+	criteria="백엔드 1명이 운영할 배포·모니터링 대상 수"
+	result="기획 착수 약 3개월 만에 웹·iOS·Android 동시 출시, 누적 가입 약 2만 명까지 구조 변경 없이 운영"
+/>
+
 ## 생성 파이프라인
 
 ### 사진 → 프로필 생성 파이프라인을 FastAPI·Celery 비동기 단계(배경 제거 → 캐릭터 시트 → 레이아웃 보정)로 설계·구축
@@ -49,7 +68,7 @@ Tynt는 사용자가 고른 컨셉에 맞춰 본인 사진으로 AI 프로필·�
 
 - 단계마다 Celery 태스크를 두고 앞 단계 결과를 다음 단계 입력으로 넘김. 배경 제거·얼굴 크롭(원본 1~2장) → 캐릭터 시트 → 캐릭터 시트·얼굴 크롭·컨셉 액션 이미지를 합친 최종 이미지 순서 {/* ev: tynt_ai_backoffice src/api/pipelineTest.ts (Step1~3 request and result types) */}
 - 단계별로 따로 호출하는 관리자 API가 태스크 ID를 돌려주고 태스크 상태(PENDING·STARTED·SUCCESS·FAILURE 등)로 완료를 확인해, 백오피스에서 단계 하나만 실행·점검 가능 {/* ev: tynt_ai_backoffice src/api/pipelineTest.ts (step1-remove-bg, step2-character-sheet, step3-layout-refine, task status); scripts/seed_content_manager.py (menu pipeline-test) */}
-- SSE와 자산별 개별 폴링으로 나뉘어 있던 상태 조회를 폴링으로 일원화하고, 최대 50건 배치 조회 API(bulk-status)로 통합
+- 배치 조회 API(bulk-status)는 요청 한 건에 자산을 최대 50건까지 받음
 - 50건을 넘는 요청은 요청 검증에서 422로 거절하고, 응답을 조회된 assets[]와 notFound[]로 나눠 일부 ID가 없어도 나머지 폴링을 이어 감. progress는 상태와 관계없이 0~100 값으로 항상 포함 {/* ev: tynt_ai_frontend_v2 BULK_API_BE_RESPONSE_EVALUATION.md (quotes tynt_ai_backend docs/api/BULK_STATUS_API_FE_RESPONSE.md) */}
 - 권한 없는 ID도 notFound[]로 돌려줘 다른 사용자 자산의 존재 여부를 드러내지 않고, 단건 조회 API는 그대로 둬 여러 건을 보는 앨범·갤러리 화면만 bulk-status로 전환 {/* ev: tynt_ai_frontend_v2 BULK_API_FE_FEEDBACK.md (errors[] → notFound[], 하위호환, Context 기반 전략); BULK_API_BE_RESPONSE_EVALUATION.md (Hybrid 전략 동의) */}
 - **자산마다 3초 간격이던 상태 조회 요청을 최대 1/50로 축소**
@@ -64,6 +83,21 @@ Tynt는 사용자가 고른 컨셉에 맞춰 본인 사진으로 AI 프로필·�
 	/>
 	<Metrics items={[{ label: '상태 조회 요청', value: '최대 1/50' }]} />
 </Figure>
+
+{/* ev: resume/resume_build/versions/writing_guide_sample/resume_draft.md (v0.7) Tynt 2 */}
+
+<Decision
+	id="tynt-status-polling"
+	title="생성 상태 조회"
+	context="앱이 백그라운드로 가면 SSE 연결이 끊기고, 자산별 폴링은 한 화면의 자산 수에 비례해 요청이 늘어남"
+	options={[
+		{ name: 'SSE 재연결 보강', verdict: '서버가 상시 연결을 유지하는 비용이 큼' },
+		{ name: 'WebSocket', verdict: '서버가 상시 연결을 유지하는 비용이 큼' },
+		{ name: '화면 단위 배치 폴링', verdict: '연결을 유지하지 않고 화면의 자산을 묶어 조회', chosen: true },
+	]}
+	criteria="서버가 연결을 유지하는 비용"
+	result="생성 피크 시간대에도 API 서버 증설 없이 운영"
+/>
 
 ## 결제·크레딧
 
