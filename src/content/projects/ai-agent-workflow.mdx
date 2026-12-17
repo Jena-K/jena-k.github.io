@@ -5,6 +5,11 @@ summary: 계획 → 구현 → 리뷰를 에이전트에 나눠 맡기는 팀 �
 company: 라이언로켓
 role: Backend Developer
 scope: 단계별 에이전트 분담·실행 게이트 설계, 팀 사용 기준 수립·도입
+team: 도입 가이드·프로젝트별 규칙 파일 기준, 고유 규칙만 skill로 두는 팀 규칙
+scale:
+  - { label: 실사용, value: 백엔드 2인 · 누적 927세션 }
+  - { label: 도입 확대, value: 개발팀 5인 }
+  - { label: 동시 실행 에이전트, value: 최대 4개 }
 highlights:
   - { label: 팀 실사용, value: 2인 · 누적 927세션 }
   - { label: react skill 테스트 통과율, value: +16%p }
@@ -19,6 +24,7 @@ stack:
 order: 3
 ---
 
+import Decision from '../../components/diagram/Decision.astro';
 import Figure from '../../components/diagram/Figure.astro';
 import Flow from '../../components/diagram/Flow.astro';
 import Lanes from '../../components/diagram/Lanes.astro';
@@ -80,7 +86,7 @@ Claude Code로 개발할 때 쓰는 hook·skill·command·subagent 설정을 한
 
 ### 코드 품질·프로세스 규칙을 적절 시점에 자동 후킹하는 게이트(skills+hook) 구현
 
-코드 품질·언어·프로세스 규칙이 개발자마다 달라 리뷰에서 같은 지적이 반복됐다. 규칙을 지시 문서에만 두지 않고 작업 흐름의 시점마다 hook이 검사하도록 옮겼다. {/* ev: claude record.md F1 */}
+코드 품질·언어·프로세스 규칙이 개발자마다 달라 리뷰에서 같은 지적이 반복됐다. {/* ev: claude record.md F1 */}
 
 - Claude Code 기반 skills·rules·hooks 워크플로, skill 16종 운영 {/* ev: claude ba3d130, ca23dec (16 skills at the time) */}
 - 작업 시작 시점에 컨벤션을 주입하고, 신규 코드·스키마 작성 전 기존 service·util 구현을 먼저 찾도록 규칙화
@@ -88,6 +94,20 @@ Claude Code로 개발할 때 쓰는 hook·skill·command·subagent 설정을 한
 - 시스템 전역 ruff로 넘어가던 대체 실행은 제거하고, macOS md5와 Linux md5sum을 모두 지원 {/* ev: claude 53cc5fd, 7ed180d */}
 - PROCESS.md·methodology.md를 고치면 process-doc-check hook이 Step 게이트 조건을 검증 {/* ev: claude 1daa05d */}
 - 세션 종료 시 Stop hook으로 독립 리뷰 에이전트를 실행해 요청 누락과 수정 적절성을 검수 {/* ev: claude 2e869a3, d916e0b, 53cc5fd */}
+
+{/* ev: resume/resume_build/versions/writing_guide_sample/resume_draft.md (v0.7) AI Agent 2 */}
+
+<Decision
+	id="ai-agent-rule-gates"
+	title="팀 규칙 강제 방식"
+	context="프롬프트로만 전한 규칙이 세션이 길어지면 지켜지지 않음"
+	options={[
+		{ name: '프롬프트 문구 강화', verdict: '문구를 강화해도 위반이 반복됨' },
+		{ name: '실행 시점 게이트', verdict: '작업 시작·실행 직전·종료 세 시점에서 검증', chosen: true },
+	]}
+	criteria="긴 세션에서도 규칙이 지켜지는가"
+	result="보호 브랜치 force-push 0건, 요청 누락으로 재작업하던 세션 약 1/4로 감소"
+/>
 
 ### 에이전트의 위험 행동을 PreToolUse hook으로 실행 시점에 차단
 

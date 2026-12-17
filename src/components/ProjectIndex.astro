@@ -9,6 +9,7 @@ export interface ProjectRow {
 	tagline: string;
 	company: string;
 	scope: string;
+	team?: string;
 	highlights: { label: string; value: string }[];
 	period: { start: string; end: string | null };
 	groups: TaskGroup[];
@@ -34,6 +35,12 @@ const { rows } = Astro.props;
 						<a href={url(`/projects/${row.id}/`)}>{row.tagline}</a>
 					</h3>
 					<p class="scope">{row.scope}</p>
+					{row.team && (
+						<p class="team">
+							<span class="label">Team</span>
+							{row.team}
+						</p>
+					)}
 					<ul class="areas">
 						{row.groups.map(({ area }) => (
 							<li>
@@ -83,8 +90,15 @@ const { rows } = Astro.props;
 		text-underline-offset: 6px;
 		text-decoration-thickness: 2px;
 	}
-	.scope {
+	.scope,
+	.team {
 		color: var(--ink-2);
+	}
+	.team {
+		margin-top: 8px;
+	}
+	.team .label {
+		margin-right: 10px;
 	}
 	.areas {
 		display: flex;

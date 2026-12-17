@@ -1,0 +1,123 @@
+---
+import Figure from './Figure.astro';
+
+interface Option {
+	name: string;
+	verdict: string;
+	chosen?: boolean;
+}
+
+interface Props {
+	id: string;
+	title: string;
+	context: string;
+	options: [Option, Option, ...Option[]];
+	criteria: string;
+	result?: string;
+	note?: string;
+}
+
+const { id, title, context, options, criteria, result } = Astro.props;
+
+const chosenCount = options.filter((option) => option.chosen).length;
+if (options.length < 2 || chosenCount !== 1) {
+	throw new Error(
+		`Decision "${id}" needs at least two options with exactly one marked chosen, got ${options.length} options and ${chosenCount} chosen.`,
+	);
+}
+---
+
+<Figure chip="DECISION" title={title} id={id}>
+	<dl class="record">
+		<dt>상황</dt>
+		<dd>{context}</dd>
+		<dt>대안</dt>
+		<dd>
+			<ul class="options">
+				{
+					options.map(({ name, verdict, chosen }) => (
+						<li class:list={{ chosen }}>
+							<span class="name">
+								{name}
+								{chosen && <span class="sr-only">(채택)</span>}
+							</span>
+							<span>{verdict}</span>
+						</li>
+					))
+				}
+			</ul>
+		</dd>
+		<dt>기준</dt>
+		<dd>{criteria}</dd>
+		{
+			result && (
+				<>
+					<dt>결과</dt>
+					<dd>{result}</dd>
+				</>
+			)
+		}
+	</dl>
+</Figure>
+
+<style>
+	.record {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		align-items: baseline;
+		gap: 14px 24px;
+		margin: 0;
+	}
+	dt {
+		font-size: 14px;
+		font-weight: 600;
+	}
+	dd {
+		margin: 0;
+		color: var(--ink-2);
+	}
+	.options {
+		display: grid;
+		grid-template-columns: fit-content(45%) 1fr;
+		gap: 8px 14px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.options li {
+		display: grid;
+		grid-column: 1 / -1;
+		grid-template-columns: subgrid;
+		align-items: baseline;
+		row-gap: 4px;
+	}
+	.name {
+		justify-self: start;
+		padding: 0 8px;
+		border: 1px dashed var(--ink);
+		color: var(--ink);
+		font-size: 14px;
+		line-height: 24px;
+	}
+	.chosen .name {
+		border-style: solid;
+		background: var(--ink);
+		color: var(--paper);
+	}
+
+	@media (max-width: 720px) {
+		.record,
+		.options {
+			grid-template-columns: 1fr;
+		}
+		.record {
+			row-gap: 4px;
+		}
+		dd:not(:last-child) {
+			margin-bottom: 12px;
+		}
+		.options {
+			row-gap: 12px;
+		}
+	}
+</style>

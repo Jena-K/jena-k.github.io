@@ -34,7 +34,12 @@ const toDistPath = (value, pagePath) => {
 	if (!url.pathname.startsWith(base)) return { missing: url.pathname };
 	const rest = decodeURIComponent(url.pathname.slice(base.length));
 	const candidates = rest === '' || rest.endsWith('/') ? [join(rest, 'index.html')] : [rest, join(rest, 'index.html')];
-	return candidates.some((c) => existsSync(join(dist, c))) ? { ok: true } : { missing: url.pathname };
+	const found = candidates.map((c) => join(dist, c)).find((c) => existsSync(c));
+	if (!found) return { missing: url.pathname };
+	// A #fragment must name an id on the target page, so a renamed block id breaks the check.
+	const id = decodeURIComponent(url.hash.slice(1));
+	if (id && !readFileSync(found, 'utf8').includes(`id="${id}"`)) return { missing: url.pathname + url.hash };
+	return { ok: true };
 };
 
 const broken = [];

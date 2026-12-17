@@ -1,0 +1,63 @@
+---
+import Figure from './Figure.astro';
+
+interface Props {
+	title: string;
+	id?: string;
+	symptom: string;
+	cause: string;
+	mitigation: string;
+	fix: string;
+	result: string;
+}
+
+const { title, id, symptom, cause, mitigation, fix, result } = Astro.props;
+const rows = [
+	['증상', symptom],
+	['원인', cause],
+	['임시 대응', mitigation],
+	['재발 방지', fix],
+	['결과', result],
+];
+---
+
+<Figure chip="INCIDENT" title={title} id={id}>
+	<dl class="record">
+		{
+			rows.map(([label, value]) => (
+				<>
+					<dt>{label}</dt>
+					<dd>{value}</dd>
+				</>
+			))
+		}
+	</dl>
+</Figure>
+
+<style>
+	.record {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		align-items: baseline;
+		gap: 14px 24px;
+		margin: 0;
+	}
+	dt {
+		font-size: 14px;
+		font-weight: 600;
+	}
+	dd {
+		margin: 0;
+		color: var(--ink-2);
+	}
+
+	@media (max-width: 720px) {
+		.record {
+			grid-template-columns: 1fr;
+			row-gap: 4px;
+		}
+		dd:not(:last-child) {
+			margin-bottom: 12px;
+		}
+	}
+</style>
