@@ -1,7 +1,6 @@
 ---
-import { getEntry } from 'astro:content';
 import Figure from './Figure.astro';
-import { url } from '../../utils/url';
+import NoteLink from './NoteLink.astro';
 
 interface Option {
 	name: string;
@@ -26,11 +25,6 @@ if (options.length < 2 || chosenCount !== 1) {
 	throw new Error(
 		`Decision "${id}" needs at least two options with exactly one marked chosen, got ${options.length} options and ${chosenCount} chosen.`,
 	);
-}
-
-const noteEntry = note ? await getEntry('notes', note) : undefined;
-if (note && !noteEntry) {
-	throw new Error(`Decision "${id}" links note "${note}", but src/content/notes/${note}.mdx does not exist.`);
 }
 ---
 
@@ -65,13 +59,7 @@ if (note && !noteEntry) {
 			)
 		}
 	</dl>
-	{
-		noteEntry && (
-			<a class="note" href={url(`/notes/${noteEntry.id}/`)}>
-				→ 글 · {noteEntry.data.title}
-			</a>
-		)
-	}
+	{note && <NoteLink note={note} owner={`Decision "${id}"`} />}
 </Figure>
 
 <style>
@@ -117,15 +105,6 @@ if (note && !noteEntry) {
 		border-style: solid;
 		background: var(--ink);
 		color: var(--paper);
-	}
-	.note {
-		justify-self: end;
-		font-size: 14px;
-		font-weight: 600;
-	}
-	.note:hover {
-		text-decoration: underline;
-		text-underline-offset: 4px;
 	}
 
 	@media (max-width: 720px) {

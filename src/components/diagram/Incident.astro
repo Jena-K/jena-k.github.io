@@ -1,5 +1,6 @@
 ---
 import Figure from './Figure.astro';
+import NoteLink from './NoteLink.astro';
 
 interface Props {
 	title: string;
@@ -9,9 +10,11 @@ interface Props {
 	mitigation: string;
 	fix: string;
 	result: string;
+	// A note under src/content/notes/ that tells the full story.
+	note?: string;
 }
 
-const { title, id, symptom, cause, mitigation, fix, result } = Astro.props;
+const { title, id, symptom, cause, mitigation, fix, result, note } = Astro.props;
 const rows = [
 	['증상', symptom],
 	['원인', cause],
@@ -32,6 +35,7 @@ const rows = [
 			))
 		}
 	</dl>
+	{note && <NoteLink note={note} owner={`Incident "${id ?? title}"`} />}
 </Figure>
 
 <style>

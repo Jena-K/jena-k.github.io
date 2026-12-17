@@ -1,0 +1,31 @@
+---
+import { getEntry } from 'astro:content';
+import { url } from '../../utils/url';
+
+interface Props {
+	// The note's file name under src/content/notes/, without .mdx.
+	note: string;
+	// The block that links it, named in the build error.
+	owner: string;
+}
+
+const { note, owner } = Astro.props;
+const entry = await getEntry('notes', note);
+if (!entry) {
+	throw new Error(`${owner} links note "${note}", but src/content/notes/${note}.mdx does not exist.`);
+}
+---
+
+<a class="note" href={url(`/notes/${entry.id}/`)}>→ 글 · {entry.data.title}</a>
+
+<style>
+	.note {
+		justify-self: end;
+		font-size: 14px;
+		font-weight: 600;
+	}
+	.note:hover {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+</style>
