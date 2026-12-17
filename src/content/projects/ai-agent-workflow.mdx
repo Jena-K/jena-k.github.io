@@ -88,7 +88,7 @@ Claude Code로 개발할 때 쓰는 hook·skill·command·subagent 설정을 한
 
 코드 품질·언어·프로세스 규칙이 개발자마다 달라 리뷰에서 같은 지적이 반복됐다. {/* ev: claude record.md F1 */}
 
-- Claude Code 기반 skills·rules·hooks 워크플로, skill 16종 운영 {/* ev: claude ba3d130, ca23dec (16 skills at the time) */}
+- Claude Code 기반 skills·rules·hooks 워크플로 운영 {/* ev: claude ba3d130 */}
 - 작업 시작 시점에 컨벤션을 주입하고, 신규 코드·스키마 작성 전 기존 service·util 구현을 먼저 찾도록 규칙화
 - 도구 실행 직후 post-tool-use.sh가 ruff를 실행. ruff 자동 수정이 파일을 조용히 바꾸면 에이전트가 읽어 둔 내용과 실제 파일이 어긋나, 실행 전후 md5를 비교해 바뀐 경우 다음 Edit 전에 다시 읽으라는 경고를 출력 {/* ev: claude 7ed180d */}
 - 시스템 전역 ruff로 넘어가던 대체 실행은 제거하고, macOS md5와 Linux md5sum을 모두 지원 {/* ev: claude 53cc5fd, 7ed180d */}
@@ -148,7 +148,7 @@ Claude Code로 개발할 때 쓰는 hook·skill·command·subagent 설정을 한
 
 ## skill 운영
 
-### skill을 무작정 늘리지 않고 with/without A/B 벤치마크로 효과를 측정해 유지 기준 수립
+### skill을 무작정 늘리지 않고 with/without A/B 벤치마크로 효과를 측정해 추가·제거 기준 수립
 
 {/* ev: claude ca23dec */}
 
@@ -157,12 +157,12 @@ skill은 세션마다 도메인 지식과 컨벤션을 다시 설명하지 않�
 - skill 8종을 검토 대상으로 잡고, react·flutter 2종은 skill 있음과 없음 두 조건으로 실행해 정확도를 측정. 나머지 6종은 효과를 추정했고, 벤치마크 작업 파일은 skill별 workspace/ 디렉터리에 보관 {/* ev: claude ca23dec; record.md F3 (React·Flutter 정밀 측정 + 6개 가치 추정) */}
 - 프로젝트 고유 규칙을 담은 skill에서만 효과가 있고, 범용 skill(api-design·conventions·debug·test)은 차이가 없음을 확인
 - react skill은 프로젝트 고유 규칙, flutter skill은 아키텍처 계층 분리 규칙에서 차이가 남 {/* ev: claude ca23dec */}
-- 효과가 없던 범용 skill도 제거 비용이 유지 비용보다 커서 16종을 모두 유지하기로 하고, 결과를 references/benchmark-results.md에 기록 {/* ev: claude ca23dec; record.md F3 (file name) */}
-- **React +16%p · Flutter +12%p 정확도 향상**
+- 차이가 없던 범용 skill 4종은 컨텍스트만 차지하므로 제거하고, 결과를 references/benchmark-results.md에 기록 {/* ev: resume_draft.md v0.7 AI Agent 3 (4 general skills removed, user-confirmed 2026-12-17); claude record.md F3 (file name) */}
+- **효과 없는 범용 skill 4종 제거, React +16%p · Flutter +12%p 정확도 향상**
 
 <Figure n="03" title="skill with/without 비교와 유지 판단">
-	<Flow steps={[{ label: '검토 대상 skill 8종', sub: 'react·flutter는 정밀 측정' }, 'with/without 실행', '정확도 비교', { label: '유지 판단', sub: '제거 비용과 유지 비용 비교' }]} />
-	<Metrics items={[{ label: 'react skill', value: '+16%p' }, { label: 'flutter skill', value: '+12%p' }, { label: '범용 skill 4종', value: '차이 없음' }]} />
+	<Flow steps={[{ label: '검토 대상 skill 8종', sub: 'react·flutter는 정밀 측정' }, 'with/without 실행', '정확도 비교', { label: '추가·제거 판단', sub: '차이 없는 skill은 제거' }]} />
+	<Metrics items={[{ label: 'react skill', value: '+16%p' }, { label: 'flutter skill', value: '+12%p' }, { label: '범용 skill 4종', value: '차이 없어 제거' }]} />
 </Figure>
 
 {/* ev (FIG 03): claude ca23dec */}
