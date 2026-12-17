@@ -1,5 +1,7 @@
 ---
+import { getEntry } from 'astro:content';
 import Figure from './Figure.astro';
+import { url } from '../../utils/url';
 
 interface Option {
 	name: string;
@@ -17,13 +19,18 @@ interface Props {
 	note?: string;
 }
 
-const { id, title, context, options, criteria, result } = Astro.props;
+const { id, title, context, options, criteria, result, note } = Astro.props;
 
 const chosenCount = options.filter((option) => option.chosen).length;
 if (options.length < 2 || chosenCount !== 1) {
 	throw new Error(
 		`Decision "${id}" needs at least two options with exactly one marked chosen, got ${options.length} options and ${chosenCount} chosen.`,
 	);
+}
+
+const noteEntry = note ? await getEntry('notes', note) : undefined;
+if (note && !noteEntry) {
+	throw new Error(`Decision "${id}" links note "${note}", but src/content/notes/${note}.mdx does not exist.`);
 }
 ---
 
@@ -58,6 +65,13 @@ if (options.length < 2 || chosenCount !== 1) {
 			)
 		}
 	</dl>
+	{
+		noteEntry && (
+			<a class="note" href={url(`/notes/${noteEntry.id}/`)}>
+				→ 글 · {noteEntry.data.title}
+			</a>
+		)
+	}
 </Figure>
 
 <style>
@@ -103,6 +117,15 @@ if (options.length < 2 || chosenCount !== 1) {
 		border-style: solid;
 		background: var(--ink);
 		color: var(--paper);
+	}
+	.note {
+		justify-self: end;
+		font-size: 14px;
+		font-weight: 600;
+	}
+	.note:hover {
+		text-decoration: underline;
+		text-underline-offset: 4px;
 	}
 
 	@media (max-width: 720px) {

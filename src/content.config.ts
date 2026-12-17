@@ -1,4 +1,4 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -26,4 +26,24 @@ const projects = defineCollection({
 	}),
 });
 
-export const collections = { projects };
+// Fixed list, paired with the job-posting items a note answers. Not free tags.
+const topics = ['design', 'performance', 'operations', 'team', 'product', 'ai-workflow', 'payments'] as const;
+
+const notes = defineCollection({
+	loader: glob({ base: './src/content/notes', pattern: '*.mdx' }),
+	schema: z.object({
+		title: z.string(),
+		// One line, shown in the notes list.
+		summary: z.string(),
+		// YAML reads an unquoted 2026-12-17 as a Date at UTC midnight, so turn it back into the string the author wrote.
+		date: z.preprocess(
+			(value) => (value instanceof Date ? value.toISOString().slice(0, 10) : value),
+			z.iso.date('use YYYY-MM-DD'),
+		),
+		// The project page lists this note under its related notes.
+		project: reference('projects').optional(),
+		topics: z.array(z.enum(topics)).min(1),
+	}),
+});
+
+export const collections = { projects, notes };

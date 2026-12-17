@@ -1,11 +1,13 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Hero from '../components/Hero.astro';
+import NoteList from '../components/NoteList.astro';
 import ProjectIndex from '../components/ProjectIndex.astro';
 import Raster from '../components/Raster.astro';
 import Tag from '../components/Tag.astro';
 import { profile } from '../data/profile';
 import Base from '../layouts/Base.astro';
+import { getNotes } from '../utils/note';
 import { taskGroups } from '../utils/project';
 import { url } from '../utils/url';
 
@@ -19,11 +21,25 @@ const rows = await Promise.all(
 	}),
 );
 const titleOf = Object.fromEntries(rows.map((row) => [row.id, row.title]));
+const notes = await getNotes();
 ---
 
 <Base>
 	<Hero projectTitles={rows.map((row) => row.title)} />
 	<ProjectIndex rows={rows} />
+	{
+		notes.length > 0 && (
+			<section id="notes" class="section">
+				<h2 class="section-title">
+					글<span>{notes.length} NOTES</span>
+				</h2>
+				<NoteList notes={notes.slice(0, 3)} />
+				<div class="links">
+					<Tag href={url('/notes/')} label="notes" />
+				</div>
+			</section>
+		)
+	}
 	<Raster text="BACKEND" />
 
 	<section id="about" class="section">
