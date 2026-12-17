@@ -38,13 +38,13 @@ def find(pattern: str, source: str) -> tuple[str, ...]:
     return match.groups()
 
 
-def profile() -> tuple[str, str, list[str]]:
-    """Return name, role and the two headline lines."""
+def profile() -> tuple[str, str, str]:
+    """Return name, role and the headline."""
     source = (ROOT / "src/data/profile.ts").read_text(encoding="utf-8")
     (name,) = find(r"name: '([^']+)'", source)
     (role,) = find(r"role: '([^']+)'", source)
-    title = find(r"title: \['([^']+)', '([^']+)'\]", source)
-    return name, role, list(title)
+    (headline,) = find(r"headline: '([^']+)'", source)
+    return name, role, headline
 
 
 def spaced(draw: ImageDraw.ImageDraw, xy: tuple[int, int], text: str, font, fill, tracking: float) -> int:
@@ -106,9 +106,10 @@ def card(chip: str, kicker: str, headline: list[str], footer: str) -> Image.Imag
 
 def main() -> None:
     OUT_DIR.mkdir(exist_ok=True)
-    name, role, title = profile()
+    name, role, headline = profile()
     footer = f"{name} · {role}"
-    cards = {"home": card("PYTHON BACKEND", "PORTFOLIO", title, footer)}
+    # The home headline already holds the name, so its footer shows the address instead.
+    cards = {"home": card("PYTHON BACKEND", "PORTFOLIO", [headline], "jena-k.github.io")}
     for path in sorted((ROOT / "src/content/projects").glob("*.mdx")):
         data = frontmatter(path)
         chip = f"PROJECT {int(data['order']):02d}"

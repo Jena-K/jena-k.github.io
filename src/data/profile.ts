@@ -5,7 +5,7 @@
 export const profile = {
 	name: '김용훈',
 	role: 'Python Backend Developer',
-	headline: { lead: '제품·운영 요구를', title: ['백엔드 시스템과', 'AI Agent 자동화로 연결합니다.'] },
+	headline: '김용훈 · Python 백엔드 개발자',
 	summary:
 		'생성 파이프라인, 결제, 장비 통신처럼 장애가 곧 비용이 되는 백엔드를 설계하고 운영합니다. 출시한 뒤에는 함께 설계한 지표로 결과를 확인합니다.',
 	// Scale of what this person has run. Results live on the project rows, so none repeat here.
