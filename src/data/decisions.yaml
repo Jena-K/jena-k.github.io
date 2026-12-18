@@ -21,8 +21,8 @@
   order: 2
   project: enerdot
   situation: "저사양 관리 서버, 백엔드 2명, 장비 800여 대"
-  title: "일괄 작업 메시지 큐"
-  context: "일괄 작업 명령을 장비 800여 대의 중계기로 보낼 메시지 큐가 필요"
+  title: "서버 안쪽 일괄 작업 큐"
+  context: "백오피스에서 만든 일괄 작업을 MQTT 브로커로 넘기기 전까지 서버 안에 쌓아 둘 작업 큐가 필요. 장비 800여 대까지 전달하는 일은 MQTT 브로커가 맡음"
   options:
     - name: "RabbitMQ · Kafka"
       verdict: "메모리를 더 쓰고, 2명이 맡기에 운영이 무거움"
