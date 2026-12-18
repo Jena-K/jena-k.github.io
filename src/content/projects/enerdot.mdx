@@ -63,17 +63,7 @@ import Metrics from '../../components/diagram/Metrics.astro';
 	<Metrics items={[{ label: '원격 접속 라이선스 비용', value: '약 80% 절감' }]} />
 </Figure>
 
-<Decision
-	id="enerdot-message-queue"
-	title="일괄 작업 메시지 큐"
-	context="일괄 작업 명령을 장비 800여 대의 중계기로 전달할 메시지 큐가 필요"
-	options={[
-		{ name: 'RabbitMQ', verdict: '서버 메모리·2인 운영 기준에서 Redis에 밀림' },
-		{ name: 'Kafka', verdict: '서버 메모리·2인 운영 기준에서 Redis에 밀림' },
-		{ name: 'Redis', verdict: '저사양 관리 서버에서 백엔드 2명이 운영 가능', chosen: true },
-	]}
-	criteria="저사양 관리 서버의 메모리, 백엔드 2명이 운영할 수 있는가"
-/>
+<Decision id="enerdot-message-queue" />
 
 ## 장비 연동
 
@@ -91,17 +81,7 @@ import Metrics from '../../components/diagram/Metrics.astro';
 	<Metrics items={[{ label: '신규 벤더 연동', value: '약 2주 → 3일' }]} />
 </Figure>
 
-<Decision
-	id="enerdot-vendor-protocol"
-	title="벤더 차이 처리"
-	context="벤더 프로토콜 해석을 수집 로직에서 떼어 내야 했음"
-	options={[
-		{ name: '벤더별 수집 서버', verdict: '벤더가 늘수록 운영할 서버가 늘어남' },
-		{ name: '프로토콜 맵 데이터', verdict: '벤더가 늘어도 수집 로직은 한 벌', chosen: true },
-	]}
-	criteria="벤더가 늘 때 운영할 서버 수"
-	result="신규 벤더 연동 약 2주 → 3일, 이후 벤더 3곳은 펌웨어 담당이 규격 문서만으로 연동"
-/>
+<Decision id="enerdot-vendor-protocol" />
 
 ## 운영 백오피스
 

@@ -7,54 +7,13 @@ export const profile = {
 	role: 'Python Backend Developer',
 	headline: '김용훈 · Python 백엔드 개발자',
 	summary:
-		'생성 파이프라인, 결제, 장비 통신처럼 장애가 곧 비용이 되는 백엔드를 설계하고 운영합니다. 출시한 뒤에는 함께 설계한 지표로 결과를 확인합니다.',
+		'생성 파이프라인, 결제, 장비 통신 백엔드를 설계하고 운영합니다. 셋 다 장애가 나면 바로 비용이 되는 시스템입니다. 구조는 맡을 사람 수와 데이터 규모에 맞춰 고르고, 출시한 뒤에는 직접 설계한 지표로 결과를 확인합니다.',
 	// Scale of what this person has run. Results live on the project rows, so none repeat here.
 	scale: [
 		{ value: '6년', label: '백엔드 3년 · 보안 컨설팅 3년' },
 		{ value: '월 30만 건', label: 'Genvas 이미지 생성' },
 		{ value: '2만 명', label: 'Tynt 누적 가입 · 백엔드 단독' },
 		{ value: '800여 대', label: '에너닷 원격 운영 장비' },
-	],
-	principles: [
-		{
-			title: '운영할 사람 수와 데이터 규모에 맞춰 고릅니다',
-			body: '백엔드 2명이던 Genvas는 세 스택을 FastAPI 하나로 모았고, 혼자 맡은 Tynt는 서비스를 나누지 않고 모듈 경계로만 도메인을 나눴습니다. 레시피 11만 행에는 별도 검색 클러스터 대신 PostgreSQL 인덱스를, 백엔드 2명이 저사양 서버에서 운영할 장비 명령 큐에는 Kafka·RabbitMQ 대신 Redis를 골랐습니다.',
-			links: [
-				{ label: 'Genvas · 검색 방식', href: '/projects/genvas/#genvas-recipe-search' },
-				{ label: 'Tynt · 서비스 구조', href: '/projects/tynt/#tynt-single-service' },
-				{ label: '에너닷 · 메시지 큐', href: '/projects/enerdot/#enerdot-message-queue' },
-			],
-		},
-		{
-			title: '실패 지점을 남기고, 되돌릴 길부터 만듭니다',
-			body: 'Genvas 백엔드를 FastAPI로 옮길 때 전면 재작성 대신 도메인 단위 6단계 점진 이전을 택하고, 단계마다 라우팅만 되돌리는 롤백 경로를 먼저 마련했습니다. 생성 파이프라인은 최종 상태만 덮어쓰던 구조를 단계별 상태 이력으로 바꿔 어느 단계에서 왜 실패했는지 남게 했습니다.',
-			links: [
-				{ label: 'Genvas · 단일 스택 전환', href: '/projects/genvas/#genvas-single-stack' },
-				{ label: 'Genvas · 모델 장애', href: '/projects/genvas/#genvas-model-outage' },
-			],
-		},
-		{
-			title: '요구를 기능이 아니라 정책과 지표로 다시 읽습니다',
-			body: '쿠폰 요청은 가입·첫 결제 자동 지급까지 운영에서 설정하는 쿠폰 정책으로, 포인트 요청은 리텐션을 위한 일·주·월 출석 마일스톤 보상으로 넓혔습니다. 기능과 함께 측정할 퍼널을 설계하고, Tynt에서는 그 퍼널로 찾은 스크롤 이탈 가설로 기획·마케팅과 랜딩을 개편해 가입 전환율을 약 1.5배로 올렸습니다.',
-			links: [
-				{ label: 'Genvas · 출석 보상', href: '/projects/genvas/#리텐션을-위해-포인트-지급-요청을-일주월-출석-마일스톤-보상으로-설계' },
-				{ label: 'Tynt · 쿠폰 정책', href: '/projects/tynt/#쿠폰-정책발급-방식지급-조건적용-가격을-운영에서-설정하는-쿠폰-구조-설계' },
-				{ label: 'Tynt · 데이터 분석', href: '/projects/tynt/#행동유입-데이터ga4gtmclarity로-광고-유입-대비-스크롤-이탈-가설을-수립' },
-			],
-		},
-		{
-			title: '팀 규칙은 검증 단계로 강제합니다',
-			body: '프롬프트로 전한 규칙이 긴 세션에서 지켜지지 않아, 작업 시작·실행 직전·종료 시점에 게이트를 두는 AI Agent 개발 환경을 만들었습니다. 보호 브랜치 force-push 0건, 요청 누락으로 재작업하던 세션은 약 1/4로 줄었고, 백엔드 2명이 검증한 뒤 개발팀 5명으로 넓혔습니다.',
-			links: [{ label: 'AI Agent · 규칙 게이트', href: '/projects/ai-agent-workflow/#ai-agent-rule-gates' }],
-		},
-		{
-			title: '보안은 설계 단계에서 다룹니다',
-			body: '3년간 웹·모바일 모의해킹과 인증 컨설팅을 하며 인증·인가 우회가 어디서 생기는지 봐 왔습니다. 그래서 권한과 토큰은 설계 단계에서 정합니다. Tynt 배치 조회는 권한 없는 ID도 \'없음\'으로 돌려줘 남의 자산이 있는지조차 드러내지 않고, Genvas는 리프레시 토큰을 해시로만 저장하고 회전 이력을 토큰 패밀리로 묶어 추적합니다.',
-			links: [
-				{ label: 'Tynt · 상태 조회', href: '/projects/tynt/#사진--프로필-생성-파이프라인을-fastapicelery-비동기-단계배경-제거--캐릭터-시트--레이아웃-보정로-설계구축' },
-				{ label: 'Genvas · 인증', href: '/projects/genvas/#계정과-로그인-수단을-분리해-한-계정에-이메일oauth-로그인을-함께-연결' },
-			],
-		},
 	],
 	email: 'mirue104@gmail.com',
 	github: 'https://github.com/Jena-K',

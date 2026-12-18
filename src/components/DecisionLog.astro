@@ -1,0 +1,190 @@
+---
+import { getCollection } from 'astro:content';
+import { url } from '../utils/url';
+
+// Every DECISION block on the project pages, in one table. Each row opens the full block.
+const titleOf = Object.fromEntries((await getCollection('projects')).map(({ id, data }) => [id, data.title]));
+const decisions = (await getCollection('decisions')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<table class="log">
+	<colgroup>
+		<col class="c-situation" />
+		<col class="c-chosen" />
+		<col class="c-rejected" />
+		<col class="c-criteria" />
+		<col class="c-result" />
+	</colgroup>
+	<thead>
+		<tr>
+			<th scope="col">상황</th>
+			<th scope="col">고른 것</th>
+			<th scope="col">버린 것</th>
+			<th scope="col">기준</th>
+			<th scope="col">결과</th>
+		</tr>
+	</thead>
+	<tbody>
+		{
+			decisions.map(({ id, data }) => (
+				<tr>
+					<th scope="row" data-label="상황">
+						<a href={url(`/projects/${data.project.id}/#${id}`)}>
+							<span class="project">{titleOf[data.project.id]}</span>
+							<span>{data.situation}</span>
+						</a>
+					</th>
+					<td data-label="고른 것">
+						{data.options.filter((option) => option.chosen).map(({ name }) => <span class="chip chosen">{name}</span>)}
+					</td>
+					<td data-label="버린 것">
+						{data.options.filter((option) => !option.chosen).map(({ name }) => <span class="chip">{name}</span>)}
+					</td>
+					<td data-label="기준">{data.criteria}</td>
+					<td data-label="결과">
+						{data.result}
+						<span class="go" aria-hidden="true">›</span>
+					</td>
+				</tr>
+			))
+		}
+	</tbody>
+</table>
+
+<style>
+	.log {
+		width: 100%;
+		border-collapse: collapse;
+		table-layout: fixed;
+		font-size: 15px;
+		line-height: 1.55;
+	}
+	.c-situation {
+		width: 22%;
+	}
+	.c-chosen {
+		width: 17%;
+	}
+	.c-rejected {
+		width: 15%;
+	}
+	.c-criteria {
+		width: 21%;
+	}
+	thead th {
+		padding: 14px 12px 10px 0;
+		border-bottom: 1px solid var(--line);
+		font-family: var(--font-mono);
+		font-size: 13px;
+		font-weight: 400;
+		color: var(--muted);
+		text-align: left;
+	}
+	tbody tr {
+		position: relative;
+		border-bottom: 1px dashed var(--line);
+	}
+	tbody tr:hover {
+		background: rgb(17 17 16 / 0.04);
+	}
+	tbody th,
+	td {
+		padding: 18px 12px 18px 0;
+		vertical-align: top;
+		text-align: left;
+		font-weight: 400;
+		color: var(--ink-2);
+	}
+	tbody th a {
+		display: grid;
+		gap: 4px;
+		color: var(--ink);
+	}
+	/* The whole row opens the decision block. */
+	tbody th a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+	tbody tr:hover th a span:last-child {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+	.project {
+		font-family: var(--font-mono);
+		font-size: 13px;
+		color: var(--muted);
+	}
+	.chip {
+		display: inline-block;
+		margin: 0 6px 6px 0;
+		padding: 0 8px;
+		border: 1px dashed var(--ink);
+		color: var(--ink);
+		font-size: 14px;
+		line-height: 24px;
+	}
+	.chip.chosen {
+		border-style: solid;
+		background: var(--ink);
+		color: var(--paper);
+	}
+	td:last-child {
+		position: relative;
+		padding-right: 24px;
+		color: var(--ink);
+	}
+	.go {
+		position: absolute;
+		top: 18px;
+		right: 4px;
+		color: var(--muted);
+	}
+
+	@media (max-width: 960px) {
+		thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+		.log,
+		tbody,
+		tbody tr,
+		tbody th,
+		td {
+			display: block;
+			width: auto;
+		}
+		tbody tr {
+			padding: 20px 0;
+		}
+		tbody th,
+		td {
+			display: grid;
+			grid-template-columns: 72px 1fr;
+			gap: 12px;
+			padding: 4px 24px 4px 0;
+		}
+		tbody th::before,
+		td::before {
+			content: attr(data-label);
+			font-size: 13px;
+			color: var(--muted);
+		}
+		td:last-child {
+			padding-right: 24px;
+		}
+		.go {
+			top: 50%;
+			transform: translateY(-50%);
+		}
+		td:last-child {
+			position: static;
+		}
+		tbody tr .go {
+			position: absolute;
+		}
+	}
+</style>

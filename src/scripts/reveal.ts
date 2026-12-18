@@ -6,7 +6,7 @@
 const SELECTOR = [
 	'.section-title',
 	'.row',
-	'.principles > li',
+	'.log',
 	'.experience > li',
 	'.skills > div',
 	'.diagram',

@@ -1,31 +1,17 @@
 ---
+import { getEntry } from 'astro:content';
 import Figure from './Figure.astro';
 import NoteLink from './NoteLink.astro';
 
-interface Option {
-	name: string;
-	verdict: string;
-	chosen?: boolean;
-}
-
 interface Props {
+	// Key in src/data/decisions.yaml.
 	id: string;
-	title: string;
-	context: string;
-	options: [Option, Option, ...Option[]];
-	criteria: string;
-	result?: string;
-	note?: string;
 }
 
-const { id, title, context, options, criteria, result, note } = Astro.props;
-
-const chosenCount = options.filter((option) => option.chosen).length;
-if (options.length < 2 || chosenCount !== 1) {
-	throw new Error(
-		`Decision "${id}" needs at least two options with exactly one marked chosen, got ${options.length} options and ${chosenCount} chosen.`,
-	);
-}
+const { id } = Astro.props;
+const entry = await getEntry('decisions', id);
+if (!entry) throw new Error(`<Decision id="${id}" /> has no record in src/data/decisions.yaml.`);
+const { title, context, options, criteria, result, note } = entry.data;
 ---
 
 <Figure chip="DECISION" title={title} id={id}>
@@ -50,14 +36,8 @@ if (options.length < 2 || chosenCount !== 1) {
 		</dd>
 		<dt>기준</dt>
 		<dd>{criteria}</dd>
-		{
-			result && (
-				<>
-					<dt>결과</dt>
-					<dd>{result}</dd>
-				</>
-			)
-		}
+		<dt>결과</dt>
+		<dd>{result}</dd>
 	</dl>
 	{note && <NoteLink note={note} owner={`Decision "${id}"`} />}
 </Figure>

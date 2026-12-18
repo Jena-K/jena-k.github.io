@@ -98,18 +98,7 @@ Claude Code로 개발할 때 쓰는 hook·skill·command·subagent 설정을 한
 
 {/* ev: resume/resume_build/versions/writing_guide_sample/resume_draft.md (v0.7) AI Agent 2 */}
 
-<Decision
-	id="ai-agent-rule-gates"
-	note="agent-scope-and-verification"
-	title="팀 규칙 강제 방식"
-	context="프롬프트로만 전한 규칙이 세션이 길어지면 지켜지지 않음"
-	options={[
-		{ name: '프롬프트 문구 강화', verdict: '문구를 강화해도 위반이 반복됨' },
-		{ name: '실행 시점 게이트', verdict: '작업 시작·실행 직전·종료 세 시점에서 검증', chosen: true },
-	]}
-	criteria="긴 세션에서도 규칙이 지켜지는가"
-	result="보호 브랜치 force-push 0건, 요청 누락으로 재작업하던 세션 약 1/4로 감소"
-/>
+<Decision id="ai-agent-rule-gates" />
 
 ### 에이전트의 위험 행동을 PreToolUse hook으로 실행 시점에 차단
 

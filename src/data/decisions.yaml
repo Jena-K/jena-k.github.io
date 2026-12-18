@@ -1,0 +1,161 @@
+# Decision records. One source for the DECISION blocks on project pages (<Decision id="..." />)
+# and the decision log on the home page, so the two never disagree.
+# List order is the home-page order: decisions that share a criterion sit next to each other.
+
+- id: tynt-single-service
+  order: 1
+  project: tynt
+  situation: "생성·결제·인증 백엔드를 1명이 설계·운영"
+  title: "백엔드 서비스 구조"
+  context: "생성·결제·인증 도메인을 담을 웹·앱 공통 백엔드를 혼자 설계·운영"
+  options:
+    - name: "서비스별 분리"
+      verdict: "운영할 배포·모니터링 대상이 늘어남"
+    - name: "단일 서비스와 모듈 경계"
+      verdict: "도메인은 모듈 경계로만 나누고 Genvas에서 검증한 FastAPI·Celery 구조 재사용"
+      chosen: true
+  criteria: "백엔드 1명이 운영할 배포·모니터링 대상 수"
+  result: "기획 착수 약 3개월 만에 웹·iOS·Android 동시 출시, 누적 가입 약 2만 명까지 구조 변경 없이 운영"
+
+- id: enerdot-message-queue
+  order: 2
+  project: enerdot
+  situation: "저사양 관리 서버, 백엔드 2명, 장비 800여 대"
+  title: "일괄 작업 메시지 큐"
+  context: "일괄 작업 명령을 장비 800여 대의 중계기로 보낼 메시지 큐가 필요"
+  options:
+    - name: "RabbitMQ · Kafka"
+      verdict: "메모리를 더 쓰고, 2명이 맡기에 운영이 무거움"
+    - name: "Redis"
+      verdict: "가벼워서 저사양 서버에서도 2명이 운영 가능"
+      chosen: true
+  criteria: "저사양 관리 서버의 메모리, 백엔드 2명이 운영할 수 있는가"
+  result: "여러 장비에 같은 작업을 동시에 보내 \"1장비 1인\" 방식 해소"
+
+- id: enerdot-vendor-protocol
+  order: 3
+  project: enerdot
+  situation: "벤더마다 다른 RTU 프로토콜, 섞여 있던 수집 로직"
+  title: "벤더 차이 처리"
+  context: "벤더 프로토콜 해석을 수집 로직에서 떼어 내야 했음"
+  options:
+    - name: "벤더별 수집 서버"
+      verdict: "벤더마다 수집 서버가 하나씩 늘어남"
+    - name: "프로토콜 맵 데이터"
+      verdict: "벤더가 늘어도 수집 로직은 한 벌"
+      chosen: true
+  criteria: "벤더가 늘 때 운영할 서버 수"
+  result: "신규 벤더 연동 약 2주 → 3일, 이후 벤더 3곳은 펌웨어 담당이 규격 문서만으로 연동"
+
+- id: genvas-recipe-search
+  order: 4
+  project: genvas
+  situation: "레시피 11만 행 검색을 별도 Elasticsearch 클러스터가 담당"
+  title: "레시피 검색 저장소"
+  context: "레시피 검색을 별도 Elasticsearch 클러스터가 맡음"
+  options:
+    - name: "Elasticsearch 클러스터 유지"
+      verdict: "검색 클러스터 비용과 관리할 서버가 그대로 남음"
+    - name: "PostgreSQL 인덱스 검색"
+      verdict: "이 규모에는 인덱스 검색으로 충분"
+      chosen: true
+  criteria: "레시피 11만 행에 검색 클러스터를 따로 둘 만한가"
+  result: "검색 클러스터를 없앴고, 엔드포인트·응답 스키마는 그대로라 프론트는 손대지 않음"
+
+- id: genvas-single-stack
+  order: 5
+  project: genvas
+  situation: "Go·Django·FastAPI 세 스택, 백엔드 2명, 운영 중인 서비스"
+  title: "세 스택을 하나로 옮기는 순서"
+  context: "Go·Django·FastAPI 세 스택이라 배포·모니터링·온보딩을 세 벌로 유지"
+  options:
+    - name: "전면 재작성"
+      verdict: "운영 중인 기능을 멈춰야 함"
+    - name: "6단계 점진 이전"
+      verdict: "문제가 생기면 그 단계의 라우팅만 되돌림"
+      chosen: true
+  criteria: "운영 중인 기능을 멈추지 않고, 단계마다 되돌릴 경로가 있는가"
+  result: "배포 파이프라인·모니터링 3벌 → 1벌, 신규 기능 배포 주기 약 2주 → 1주"
+  note: three-stacks-to-one
+
+- id: genvas-infra-cutover
+  order: 6
+  project: genvas
+  situation: "트래픽에 비해 많은 인스턴스 7개 · DB 3개"
+  title: "인프라 통합 전환"
+  context: "서비스 초기에 기능별로 띄운 인스턴스·DB·검색 클러스터가 트래픽에 비해 많아, 고정 비용이 크고 관리할 서버가 많음"
+  options:
+    - name: "이중 쓰기 전환"
+      verdict: "두 DB에 동시에 쓰는 동안 데이터를 맞춰야 해 전환이 복잡해짐"
+    - name: "미리 공지한 새벽 점검 2회"
+      verdict: "DB 통합·전환을 두 번에 묶어 검증 시간 확보"
+      chosen: true
+  criteria: "야간 트래픽이 낮은 B2B 서비스라 잠깐 멈추는 비용보다 단순한 전환과 검증 시간이 중요"
+  result: "새벽 점검 두 번으로 전환을 마쳐 인스턴스 7 → 2 · DB 3 → 1"
+  note: three-stacks-to-one
+
+- id: tynt-status-polling
+  order: 7
+  project: tynt
+  situation: "앱이 백그라운드로 가면 끊기는 SSE, 자산 수만큼 느는 폴링"
+  title: "생성 상태 조회"
+  context: "앱이 백그라운드로 가면 SSE 연결이 끊기고, 자산별 폴링은 한 화면의 자산 수에 비례해 요청이 늘어남"
+  options:
+    - name: "SSE 재연결 보강"
+      verdict: "끊김은 줄어도 갤러리의 자산별 폴링이 남아 조회 경로가 계속 둘"
+    - name: "WebSocket"
+      verdict: "상태 조회는 서버에서 앱으로 가는 한 방향이라 양방향 연결이 필요 없음"
+    - name: "화면 단위 배치 폴링"
+      verdict: "연결을 유지하지 않고 화면의 자산을 묶어 조회"
+      chosen: true
+  criteria: "서버가 연결을 붙잡는 비용, 조회 경로를 하나로 모을 수 있는가"
+  result: "상태 조회 요청 최대 1/50, 생성 피크에도 API 서버는 그대로"
+  note: batch-polling-status
+
+- id: ai-agent-rule-gates
+  order: 8
+  project: ai-agent-workflow
+  situation: "프롬프트로 전한 규칙이 긴 세션에서 지켜지지 않음"
+  title: "팀 규칙을 지키게 하는 장치"
+  context: "프롬프트로만 전한 규칙이 세션이 길어지면 지켜지지 않음"
+  options:
+    - name: "프롬프트 문구 강화"
+      verdict: "문구를 강화해도 위반이 반복됨"
+    - name: "실행 시점 게이트"
+      verdict: "작업 시작·실행 직전·종료 세 시점에서 검증"
+      chosen: true
+  criteria: "긴 세션에서도 규칙이 지켜지는가"
+  result: "보호 브랜치 force-push 0건, 요청 누락으로 재작업하던 세션 약 1/4로 감소"
+  note: agent-scope-and-verification
+
+# ev: Tynt coupon section (4 issuance types, auto grant on signup and first payment, no deploy per promotion).
+- id: tynt-coupon-policy
+  order: 9
+  project: tynt
+  situation: "프로모션마다 다른 대상과 지급 시점"
+  title: "프로모션 쿠폰 구조"
+  context: "프로모션마다 대상(1명·전체·코드 입력자)과 지급 시점(가입·첫 결제)이 다름"
+  options:
+    - name: "프로모션마다 개발"
+      verdict: "프로모션이 바뀔 때마다 개발하고 배포해야 함"
+    - name: "운영에서 설정하는 쿠폰 구조"
+      verdict: "발급 방식 4가지(코드·직접·일괄·자동)와 가입·첫 결제 때 주는 조건을 백오피스에서 고름"
+      chosen: true
+  criteria: "프로모션을 바꿀 때 개발팀을 거쳐야 하는가"
+  result: "운영 담당이 백오피스에서 프로모션을 바로 만들고 바꿈"
+
+# ev: tynt_ai_frontend_v2 BULK_API_FE_FEEDBACK.md §2 (errors[] removed, notFound[] merges missing and unauthorized for security).
+- id: tynt-bulk-status-access
+  order: 10
+  project: tynt
+  situation: "여러 자산 ID를 한 번에 받는 배치 조회"
+  title: "권한 없는 ID를 배치 조회에서 어떻게 돌려줄지"
+  context: "배치 조회 한 건에 여러 자산 ID가 담기고, 다른 사용자의 자산 ID가 섞여 들어올 수 있음"
+  options:
+    - name: "ID별 오류 사유를 담은 errors[]"
+      verdict: "오류 사유가 권한 없음과 없음으로 갈려 남의 자산이 있는지 드러남"
+    - name: "notFound[] 하나로 통합"
+      verdict: "없는 ID와 권한 없는 ID를 같은 목록으로 돌려줌"
+      chosen: true
+  criteria: "응답만 보고 남의 자산이 있는지 알아낼 수 있는가"
+  result: "남의 자산이 있는지 드러나지 않고, 일부 ID가 없어도 나머지 폴링은 계속"

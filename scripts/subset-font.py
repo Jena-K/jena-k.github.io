@@ -14,7 +14,7 @@ from fontTools import subset
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2"
 OUT_DIR = ROOT / "public/fonts"
-TEXT_SUFFIXES = {".astro", ".mdx", ".md", ".ts"}
+TEXT_SUFFIXES = {".astro", ".mdx", ".md", ".ts", ".yaml"}
 # Markdown's smart punctuation turns ASCII quotes, dashes and dots into these, so they never appear in the source.
 SMART_PUNCTUATION = "\u2018\u2019\u201c\u201d\u2013\u2014\u2026"
 

@@ -46,17 +46,7 @@ Tynt는 사용자가 고른 컨셉에 맞춰 본인 사진으로 AI 프로필·�
 
 {/* ev: resume/resume_build/versions/writing_guide_sample/resume_draft.md (v0.7) Tynt 1 */}
 
-<Decision
-	id="tynt-single-service"
-	title="백엔드 서비스 구조"
-	context="생성·결제·인증 도메인을 담을 웹·앱 공통 백엔드를 백엔드 1명이 설계·운영"
-	options={[
-		{ name: '서비스별 분리', verdict: '운영할 배포·모니터링 대상이 늘어남' },
-		{ name: '단일 서비스와 모듈 경계', verdict: '도메인은 모듈 경계로만 나누고 Genvas에서 검증한 FastAPI·Celery 구조 재사용', chosen: true },
-	]}
-	criteria="백엔드 1명이 운영할 배포·모니터링 대상 수"
-	result="기획 착수 약 3개월 만에 웹·iOS·Android 동시 출시, 누적 가입 약 2만 명까지 구조 변경 없이 운영"
-/>
+<Decision id="tynt-single-service" />
 
 ## 생성 파이프라인
 
@@ -86,19 +76,9 @@ Tynt는 사용자가 고른 컨셉에 맞춰 본인 사진으로 AI 프로필·�
 
 {/* ev: resume/resume_build/versions/writing_guide_sample/resume_draft.md (v0.7) Tynt 2 */}
 
-<Decision
-	id="tynt-status-polling"
-	note="batch-polling-status"
-	title="생성 상태 조회"
-	context="앱이 백그라운드로 가면 SSE 연결이 끊기고, 자산별 폴링은 한 화면의 자산 수에 비례해 요청이 늘어남"
-	options={[
-		{ name: 'SSE 재연결 보강', verdict: '서버가 상시 연결을 유지하는 비용이 큼' },
-		{ name: 'WebSocket', verdict: '서버가 상시 연결을 유지하는 비용이 큼' },
-		{ name: '화면 단위 배치 폴링', verdict: '연결을 유지하지 않고 화면의 자산을 묶어 조회', chosen: true },
-	]}
-	criteria="서버가 연결을 유지하는 비용"
-	result="상태 조회 요청 최대 1/50, 생성 피크 시간대에도 API 서버 증설 없이 운영"
-/>
+<Decision id="tynt-status-polling" />
+
+<Decision id="tynt-bulk-status-access" />
 
 ## 결제·크레딧
 
@@ -143,6 +123,8 @@ Aura는 스타일 변경·영상 생성·실험실 콘텐츠 생성에 쓰는 �
 		steps={[{ label: '적용 가격', sub: '할인율별 패키지 가격 1개 이상', outline: true }, { label: '결제 채널', sub: '전체·앱 인앱 결제 전용', outline: true }]}
 	/>
 </Figure>
+
+<Decision id="tynt-coupon-policy" />
 
 ## 데이터 분석
 
