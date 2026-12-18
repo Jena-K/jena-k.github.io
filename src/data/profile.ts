@@ -7,7 +7,7 @@ export const profile = {
 	role: 'Python Backend Developer',
 	headline: '김용훈 · Python 백엔드 개발자',
 	summary:
-		'생성 파이프라인, 결제, 장비 통신처럼 장애가 곧 비용이 되는 백엔드를, 운영할 사람 수와 데이터 규모에 맞는 구조로 설계하고 운영합니다. 출시한 뒤에는 함께 설계한 지표로 결과를 확인합니다.',
+		'생성 파이프라인, 결제, 장비 통신 백엔드를 설계하고 운영합니다. 셋 다 장애가 나면 바로 비용이 되는 시스템입니다. 구조는 맡을 사람 수와 데이터 규모에 맞춰 고르고, 출시한 뒤에는 직접 설계한 지표로 결과를 확인합니다.',
 	// Scale of what this person has run. Results live on the project rows, so none repeat here.
 	scale: [
 		{ value: '6년', label: '백엔드 3년 · 보안 컨설팅 3년' },

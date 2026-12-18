@@ -7,7 +7,7 @@
   project: tynt
   situation: "생성·결제·인증 백엔드를 1명이 설계·운영"
   title: "백엔드 서비스 구조"
-  context: "생성·결제·인증 도메인을 담을 웹·앱 공통 백엔드를 백엔드 1명이 설계·운영"
+  context: "생성·결제·인증 도메인을 담을 웹·앱 공통 백엔드를 혼자 설계·운영"
   options:
     - name: "서비스별 분리"
       verdict: "운영할 배포·모니터링 대상이 늘어남"
@@ -22,17 +22,15 @@
   project: enerdot
   situation: "저사양 관리 서버, 백엔드 2명, 장비 800여 대"
   title: "일괄 작업 메시지 큐"
-  context: "일괄 작업 명령을 장비 800여 대의 중계기로 전달할 메시지 큐가 필요"
+  context: "일괄 작업 명령을 장비 800여 대의 중계기로 보낼 메시지 큐가 필요"
   options:
-    - name: "RabbitMQ"
-      verdict: "서버 메모리·2인 운영 기준에서 Redis에 밀림"
-    - name: "Kafka"
-      verdict: "서버 메모리·2인 운영 기준에서 Redis에 밀림"
+    - name: "RabbitMQ · Kafka"
+      verdict: "메모리를 더 쓰고, 2명이 맡기에 운영이 무거움"
     - name: "Redis"
-      verdict: "저사양 관리 서버에서 백엔드 2명이 운영 가능"
+      verdict: "가벼워서 저사양 서버에서도 2명이 운영 가능"
       chosen: true
   criteria: "저사양 관리 서버의 메모리, 백엔드 2명이 운영할 수 있는가"
-  result: "저사양 관리 서버에서 장비 800여 대에 일괄 작업 명령 전달"
+  result: "여러 장비에 같은 작업을 동시에 보내 \"1장비 1인\" 방식 해소"
 
 - id: enerdot-vendor-protocol
   order: 3
@@ -42,7 +40,7 @@
   context: "벤더 프로토콜 해석을 수집 로직에서 떼어 내야 했음"
   options:
     - name: "벤더별 수집 서버"
-      verdict: "벤더가 늘수록 운영할 서버가 늘어남"
+      verdict: "벤더마다 수집 서버가 하나씩 늘어남"
     - name: "프로토콜 맵 데이터"
       verdict: "벤더가 늘어도 수집 로직은 한 벌"
       chosen: true
@@ -53,22 +51,22 @@
   order: 4
   project: genvas
   situation: "레시피 11만 행 검색을 별도 Elasticsearch 클러스터가 담당"
-  title: "레시피 검색 방식"
+  title: "레시피 검색 저장소"
   context: "레시피 검색을 별도 Elasticsearch 클러스터가 맡음"
   options:
     - name: "Elasticsearch 클러스터 유지"
-      verdict: "클러스터의 고정 비용과 운영 대상이 그대로 남음"
+      verdict: "검색 클러스터 비용과 관리할 서버가 그대로 남음"
     - name: "PostgreSQL 인덱스 검색"
       verdict: "이 규모에는 인덱스 검색으로 충분"
       chosen: true
-  criteria: "데이터 규모(레시피 11만 행)에 별도 검색 클러스터가 필요한가"
-  result: "검색 클러스터를 없애고, 엔드포인트·응답 스키마를 그대로 둬 프론트 수정 없이 전환"
+  criteria: "레시피 11만 행에 검색 클러스터를 따로 둘 만한가"
+  result: "검색 클러스터를 없앴고, 엔드포인트·응답 스키마는 그대로라 프론트는 손대지 않음"
 
 - id: genvas-single-stack
   order: 5
   project: genvas
   situation: "Go·Django·FastAPI 세 스택, 백엔드 2명, 운영 중인 서비스"
-  title: "백엔드 단일 스택 전환 방식"
+  title: "세 스택을 하나로 옮기는 순서"
   context: "Go·Django·FastAPI 세 스택이라 배포·모니터링·온보딩을 세 벌로 유지"
   options:
     - name: "전면 재작성"
@@ -83,17 +81,17 @@
 - id: genvas-infra-cutover
   order: 6
   project: genvas
-  situation: "과하게 나뉜 인스턴스 7개 · DB 3개를 통합하는 전환"
-  title: "인프라 통합 전환 방식"
-  context: "서비스 초기에 기능별로 띄운 인스턴스·DB·검색 클러스터가 트래픽에 비해 과하게 나뉘어, 고정 비용과 운영 대상이 큼"
+  situation: "트래픽에 비해 많은 인스턴스 7개 · DB 3개"
+  title: "인프라 통합 전환"
+  context: "서비스 초기에 기능별로 띄운 인스턴스·DB·검색 클러스터가 트래픽에 비해 많아, 고정 비용이 크고 관리할 서버가 많음"
   options:
     - name: "이중 쓰기 전환"
-      verdict: "전환 복잡도를 져야 함"
-    - name: "사전 공지한 새벽 점검 창 2회"
+      verdict: "두 DB에 동시에 쓰는 동안 데이터를 맞춰야 해 전환이 복잡해짐"
+    - name: "미리 공지한 새벽 점검 2회"
       verdict: "DB 통합·전환을 두 번에 묶어 검증 시간 확보"
       chosen: true
-  criteria: "야간 트래픽이 낮은 B2B 서비스라, 전환 복잡도보다 검증 시간을 우선"
-  result: "점검 창 2회로 전환을 마쳐 운영 대상 인스턴스 7 → 2 · DB 3 → 1"
+  criteria: "야간 트래픽이 낮은 B2B 서비스라 잠깐 멈추는 비용보다 단순한 전환과 검증 시간이 중요"
+  result: "새벽 점검 두 번으로 전환을 마쳐 인스턴스 7 → 2 · DB 3 → 1"
   note: three-stacks-to-one
 
 - id: tynt-status-polling
@@ -104,21 +102,21 @@
   context: "앱이 백그라운드로 가면 SSE 연결이 끊기고, 자산별 폴링은 한 화면의 자산 수에 비례해 요청이 늘어남"
   options:
     - name: "SSE 재연결 보강"
-      verdict: "서버가 상시 연결을 유지하는 비용이 큼"
+      verdict: "끊김은 줄어도 갤러리의 자산별 폴링이 남아 조회 경로가 계속 둘"
     - name: "WebSocket"
-      verdict: "서버가 상시 연결을 유지하는 비용이 큼"
+      verdict: "상태 조회는 서버에서 앱으로 가는 한 방향이라 양방향 연결이 필요 없음"
     - name: "화면 단위 배치 폴링"
       verdict: "연결을 유지하지 않고 화면의 자산을 묶어 조회"
       chosen: true
-  criteria: "서버가 연결을 유지하는 비용"
-  result: "상태 조회 요청 최대 1/50, 생성 피크 시간대에도 API 서버 증설 없이 운영"
+  criteria: "서버가 연결을 붙잡는 비용, 조회 경로를 하나로 모을 수 있는가"
+  result: "상태 조회 요청 최대 1/50, 생성 피크에도 API 서버는 그대로"
   note: batch-polling-status
 
 - id: ai-agent-rule-gates
   order: 8
   project: ai-agent-workflow
   situation: "프롬프트로 전한 규칙이 긴 세션에서 지켜지지 않음"
-  title: "팀 규칙 강제 방식"
+  title: "팀 규칙을 지키게 하는 장치"
   context: "프롬프트로만 전한 규칙이 세션이 길어지면 지켜지지 않음"
   options:
     - name: "프롬프트 문구 강화"
@@ -135,29 +133,29 @@
   order: 9
   project: tynt
   situation: "프로모션마다 다른 대상과 지급 시점"
-  title: "쿠폰 요청 처리 방식"
+  title: "프로모션 쿠폰 구조"
   context: "프로모션마다 대상(1명·전체·코드 입력자)과 지급 시점(가입·첫 결제)이 다름"
   options:
     - name: "프로모션마다 개발"
-      verdict: "프로모션이 바뀔 때마다 개발·배포가 필요함"
-    - name: "발급 방식 4종 · 지급 조건을 설정하는 쿠폰 구조"
-      verdict: "코드·직접·일괄·자동 발급과 가입·첫 결제 자동 지급을 백오피스에서 설정"
+      verdict: "프로모션이 바뀔 때마다 개발하고 배포해야 함"
+    - name: "운영에서 설정하는 쿠폰 구조"
+      verdict: "발급 방식 4가지(코드·직접·일괄·자동)와 가입·첫 결제 때 주는 조건을 백오피스에서 고름"
       chosen: true
-  criteria: "프로모션이 바뀔 때 개발 배포가 필요한가"
-  result: "프로모션 변경을 개발 배포 없이 운영에서 처리"
+  criteria: "프로모션을 바꿀 때 개발팀을 거쳐야 하는가"
+  result: "운영 담당이 백오피스에서 프로모션을 바로 만들고 바꿈"
 
 # ev: tynt_ai_frontend_v2 BULK_API_FE_FEEDBACK.md §2 (errors[] removed, notFound[] merges missing and unauthorized for security).
 - id: tynt-bulk-status-access
   order: 10
   project: tynt
   situation: "여러 자산 ID를 한 번에 받는 배치 조회"
-  title: "배치 조회의 권한 없는 ID 응답"
+  title: "권한 없는 ID를 배치 조회에서 어떻게 돌려줄지"
   context: "배치 조회 한 건에 여러 자산 ID가 담기고, 다른 사용자의 자산 ID가 섞여 들어올 수 있음"
   options:
     - name: "ID별 오류 사유를 담은 errors[]"
-      verdict: "오류 사유로 권한 없는 ID와 없는 ID가 갈려, 남의 자산이 있는지 드러남"
+      verdict: "오류 사유가 권한 없음과 없음으로 갈려 남의 자산이 있는지 드러남"
     - name: "notFound[] 하나로 통합"
       verdict: "없는 ID와 권한 없는 ID를 같은 목록으로 돌려줌"
       chosen: true
-  criteria: "응답만 보고 다른 사용자 자산의 존재를 알 수 없는가"
-  result: "다른 사용자 자산의 존재 여부 비노출, 일부 ID가 없어도 나머지 폴링은 계속"
+  criteria: "응답만 보고 남의 자산이 있는지 알아낼 수 있는가"
+  result: "남의 자산이 있는지 드러나지 않고, 일부 ID가 없어도 나머지 폴링은 계속"
