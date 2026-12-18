@@ -11,8 +11,9 @@ scale:
   - { label: 월 이미지 생성, value: 약 30만 건 }
   - { label: 외부 생성 모델, value: 4종 }
 highlights:
-  - { label: 생성 실패율, value: 약 10% → 1%대 }
-  - { label: AWS 비용, value: 약 70% 절감 }
+  - { cause: '모델별 큐 분리 · 단계별 재시도', label: '생성 실패율', value: '약 10% → 1%대', anchor: 'genvas-model-outage' }
+  - { cause: '검색 클러스터 · 별도 결제 DB를 메인 PostgreSQL로 통합', label: 'AWS 비용', value: '약 70% 절감', anchor: '과도하게-분산됐던-서버db검색-인프라를-통합이전' }
+  - { cause: '세 스택을 6단계로 나눠 FastAPI 하나로 이전', label: '배포 주기', value: '약 2주 → 1주', anchor: 'genvas-single-stack' }
 period:
   start: 2025-08
   end: 2026-05

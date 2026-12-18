@@ -1,6 +1,6 @@
 ---
 import Tag from './Tag.astro';
-import { formatPeriod, type TaskGroup } from '../utils/project';
+import { formatPeriod } from '../utils/project';
 import { url } from '../utils/url';
 
 export interface ProjectRow {
@@ -10,9 +10,8 @@ export interface ProjectRow {
 	company: string;
 	scope: string;
 	team?: string;
-	highlights: { label: string; value: string }[];
+	highlights: { cause: string; label: string; value: string; anchor: string }[];
 	period: { start: string; end: string | null };
-	groups: TaskGroup[];
 }
 
 interface Props {
@@ -41,23 +40,22 @@ const { rows } = Astro.props;
 							{row.team}
 						</p>
 					)}
-					<ul class="areas">
-						{row.groups.map(({ area }) => (
+					<ul class="highlights">
+						{row.highlights.map(({ cause, label, value, anchor }) => (
 							<li>
-								<a href={url(`/projects/${row.id}/#${area.slug}`)}>{area.text}</a>
+								<a href={url(`/projects/${row.id}/#${anchor}`)}>
+									<span class="cause">{cause}</span>
+									<span class="result">
+										<span class="sep" aria-hidden="true">—</span>
+										{label} <strong>{value}</strong>
+									</span>
+									<span class="go" aria-hidden="true">›</span>
+								</a>
 							</li>
 						))}
 					</ul>
 					<Tag href={url(`/projects/${row.id}/`)} label={row.id} />
 				</div>
-				<dl class="highlights">
-					{row.highlights.map(({ label, value }) => (
-						<div>
-							<dt>{label}</dt>
-							<dd>{value}</dd>
-						</div>
-					))}
-				</dl>
 			</article>
 		))
 	}
@@ -72,9 +70,6 @@ const { rows } = Astro.props;
 		border-bottom: 1px solid var(--line);
 	}
 	.row {
-		display: grid;
-		grid-template-columns: 1fr minmax(260px, 0.6fr);
-		gap: var(--gutter);
 		padding: 48px 0;
 		border-bottom: 1px dashed var(--line);
 	}
@@ -100,56 +95,44 @@ const { rows } = Astro.props;
 	.team .label {
 		margin-right: 10px;
 	}
-	.areas {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-		margin: 20px 0 24px;
+	.highlights {
+		margin: 24px 0;
 		padding: 0;
 		list-style: none;
+		border-bottom: 1px solid var(--line);
 	}
-	.areas a {
-		display: block;
-		padding: 2px 10px;
-		border: 1px dashed var(--ink);
-		font-size: 14px;
+	.highlights a {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		column-gap: 10px;
+		padding: 12px 4px;
+		border-top: 1px solid var(--line);
 	}
-	.areas a:hover {
-		background: var(--ink);
-		color: var(--paper);
-	}
-	.highlights {
-		display: grid;
-		align-content: start;
-		gap: 12px;
-		margin: 0;
-	}
-	.highlights div {
-		padding: 14px 16px;
-		border-top: 3px solid var(--ink);
+	.highlights a:hover {
 		background: rgb(17 17 16 / 0.04);
 	}
-	.highlights dt {
-		font-size: 14px;
+	.highlights a:hover .cause {
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+	.cause {
+		color: var(--ink-2);
+	}
+	.sep {
+		margin-right: 10px;
 		color: var(--muted);
 	}
-	.highlights dd {
-		margin: 4px 0 0;
-		font-size: 28px;
+	.result strong {
+		font-size: 20px;
 		font-weight: 700;
-		line-height: 1.2;
 		letter-spacing: -0.02em;
 	}
-
-	@media (max-width: 960px) {
-		.row {
-			grid-template-columns: 1fr;
-			gap: 24px;
-		}
-		.highlights {
-			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-		}
+	.go {
+		margin-left: auto;
+		color: var(--muted);
 	}
+
 	@media (max-width: 720px) {
 		.section {
 			padding-top: 96px;
@@ -157,8 +140,21 @@ const { rows } = Astro.props;
 		.row {
 			padding: 36px 0;
 		}
-		.highlights dd {
-			font-size: 24px;
+		.highlights a {
+			display: grid;
+			grid-template-columns: 1fr auto;
+			row-gap: 2px;
+		}
+		.sep {
+			display: none;
+		}
+		.result {
+			grid-column: 1;
+		}
+		.go {
+			grid-column: 2;
+			grid-row: 1 / span 2;
+			align-self: center;
 		}
 	}
 </style>
