@@ -1,5 +1,6 @@
 ---
 import Tag from './Tag.astro';
+import { blogUrl } from '../utils/note';
 import { url } from '../utils/url';
 
 const home = url('/');
@@ -7,11 +8,11 @@ const host = new URL(Astro.site!).host;
 
 const sections = [
 	{ label: 'projects', href: url('/#projects') },
-	{ label: 'notes', href: url('/notes/') },
 	{ label: 'about', href: url('/#about') },
 	{ label: 'contact', href: url('/#contact') },
 ];
-const external = [{ label: 'github', href: 'https://github.com/Jena-K' }];
+// The blog has its own layout; this is the only way in from the portfolio.
+const blog = { label: 'blog', href: blogUrl() };
 ---
 
 <header class="site-header">
@@ -19,14 +20,14 @@ const external = [{ label: 'github', href: 'https://github.com/Jena-K' }];
 		<Tag href={home} prefix="www" label={host} current={Astro.url.pathname === home} />
 		{sections.map((link) => <Tag {...link} />)}
 	</nav>
-	<nav class="tags right" aria-label="외부 링크">
-		{external.map((link) => <Tag {...link} />)}
+	<nav class="tags right" aria-label="블로그">
+		<Tag {...blog} />
 	</nav>
 
 	<details class="menu">
 		<summary><b>/</b><span>menu</span></summary>
 		<nav aria-label="모바일 메뉴">
-			{[...sections, ...external].map((link) => <Tag {...link} />)}
+			{[...sections, blog].map((link) => <Tag {...link} />)}
 		</nav>
 	</details>
 

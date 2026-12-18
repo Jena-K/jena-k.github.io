@@ -1,0 +1,91 @@
+---
+import { blogUrl } from '../../utils/note';
+import { url } from '../../utils/url';
+import Tag from '../Tag.astro';
+---
+
+<header class="blog-header">
+	<a class="brand" href={blogUrl()}>
+		김용훈<span class="slash">/</span><span class="name">blog</span>
+	</a>
+	<form class="search" action={blogUrl()} method="get" role="search">
+		<label for="blog-q" class="sr-only">글 검색</label>
+		<b aria-hidden="true">?</b>
+		<input id="blog-q" name="q" type="search" placeholder="search" autocomplete="off" />
+	</form>
+	<Tag href={url('/')} prefix="←" label="portfolio" />
+</header>
+
+<style>
+	.blog-header {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		display: flex;
+		align-items: center;
+		gap: 24px;
+		padding: 22px var(--pad);
+		border-bottom: 1px solid var(--ink);
+		background: var(--paper);
+		view-transition-name: blog-header;
+	}
+	.brand {
+		display: flex;
+		align-items: baseline;
+		gap: 10px;
+		font-size: 20px;
+		font-weight: 650;
+		letter-spacing: -0.02em;
+		white-space: nowrap;
+	}
+	.slash,
+	.name {
+		font-family: var(--font-mono);
+		font-weight: 400;
+	}
+	.slash {
+		color: var(--muted);
+	}
+	.search {
+		margin-left: auto;
+		display: flex;
+		align-items: center;
+		border: 1px solid var(--ink);
+		background: var(--paper);
+		font-family: var(--font-mono);
+		font-size: var(--text-label);
+		line-height: 22px;
+	}
+	.search b {
+		font-weight: 400;
+		background: var(--ink);
+		color: var(--paper);
+		padding: 0 6px;
+	}
+	.search input {
+		width: 180px;
+		padding: 0 8px;
+		border: 0;
+		outline: 0;
+		background: transparent;
+		font: inherit;
+		color: inherit;
+	}
+	.search:focus-within {
+		outline: 2px solid var(--ink);
+		outline-offset: 3px;
+	}
+
+	@media (max-width: 720px) {
+		.blog-header {
+			padding-top: 16px;
+			padding-bottom: 16px;
+		}
+		.search {
+			display: none;
+		}
+		.brand {
+			margin-right: auto;
+		}
+	}
+</style>

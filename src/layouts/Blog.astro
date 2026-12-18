@@ -1,0 +1,33 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import BlogHeader from '../components/blog/BlogHeader.astro';
+import Footer from '../components/Footer.astro';
+import Loupe from '../components/Loupe.astro';
+
+interface Props {
+	title: string;
+	description: string;
+	image?: string;
+}
+
+const { title, description, image = '/og/home.png' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ko">
+	<head>
+		<BaseHead title={title} description={description} image={image} />
+	</head>
+	<body>
+		<a class="skip" href="#main">본문으로 건너뛰기</a>
+		<Loupe />
+		<BlogHeader />
+		<main id="main" tabindex="-1">
+			<slot />
+		</main>
+		<Footer />
+		<script>
+			import '../scripts/reveal';
+		</script>
+	</body>
+</html>
