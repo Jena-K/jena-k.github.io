@@ -11,8 +11,9 @@ scale:
   - { label: 도입 확대, value: 개발팀 5인 }
   - { label: 동시 실행 에이전트, value: 최대 4개 }
 highlights:
-  - { label: 팀 실사용, value: 2인 · 누적 927세션 }
-  - { label: react skill 테스트 통과율, value: +16%p }
+  - { cause: 'worktree로 나눈 에이전트 최대 4개 병렬 실행', label: '기능 구현 시간', value: '약 40% 단축', anchor: '단일-오케스트레이터가-계획구현-위임리뷰를-순차-실행하는-자동-개발-워크플로-개발' }
+  - { cause: '프롬프트 대신 시작 · 실행 직전 · 종료 시점 게이트로 규칙 강제', label: '요청 누락 재작업 세션', value: '약 1/4로', anchor: 'ai-agent-rule-gates' }
+  - { cause: '백엔드 2인 · 927세션으로 먼저 검증', label: '도입 범위', value: '개발팀 5인으로 확대', anchor: '단일-오케스트레이터가-계획구현-위임리뷰를-순차-실행하는-자동-개발-워크플로-개발' }
 period:
   start: 2025-09
   end: 2026-05
@@ -49,7 +50,7 @@ Claude Code로 개발할 때 쓰는 hook·skill·command·subagent 설정을 한
 - 커맨드 파일은 다른 파일을 자동으로 포함하지 않아 공용 별칭 파일을 없애고 별칭 표를 각 커맨드에 직접 넣음. 프로젝트 경로는 별칭으로 찾고 없으면 현재 디렉터리를 사용 {/* ev: claude b118d67, ba3d130 */}
 - sa.md는 215줄에서 약 75줄로, teams.md는 172줄에서 약 80줄로 줄이고 장황한 에이전트 프롬프트 템플릿은 핵심 항목만 남김 {/* ev: claude b118d67 */}
 - Agent Teams 실험 플래그를 켜고 멀티 에이전트용 /teams 커맨드를 /sa와 함께 운영 {/* ev: claude 195dfef, b118d67; record.md F4 */}
-- **팀 개발 워크플로로 도입해 2인이 실사용(누적 927세션)**
+- **에이전트 최대 4개 병렬 실행으로 기능 하나의 구현 시간 약 40% 단축. 백엔드 2인 실사용(누적 927세션) 뒤 개발팀 5인으로 확대**
 
 <Figure n="01" title="오케스트레이터 루프와 시점별 hook 게이트">
 	<Flow label="단일 오케스트레이터" steps={['계획', '구현 위임', '리뷰']} />
@@ -62,7 +63,7 @@ Claude Code로 개발할 때 쓰는 hook·skill·command·subagent 설정을 한
 		]}
 	/>
 	<Flow label="병렬 실행" plain steps={[{ label: '에이전트마다 별도 git worktree', outline: true }, { label: '작업 단위 브랜치', outline: true }]} />
-	<Metrics items={[{ label: '팀 도입', value: '2인 · 누적 927세션' }]} />
+	<Metrics items={[{ label: '기능 구현 시간', value: '약 40% 단축' }, { label: '팀 도입', value: '2인 → 개발팀 5인' }]} />
 </Figure>
 
 {/* ev (FIG 01 PostToolUse lane): claude 7ed180d, 53cc5fd (post-tool-use.sh); record.md F1 (PostToolUse wired in settings.json) */}
@@ -80,7 +81,7 @@ Claude Code로 개발할 때 쓰는 hook·skill·command·subagent 설정을 한
 여러 에이전트가 동시에 같은 코드베이스를 수정하면 서로 충돌한다. 브랜치만 나누면 작업 디렉터리를 공유해 파일이 서로 덮어써진다. {/* ev: assumed rationale (recommended, no evidence; user-approved 2026-10-22) */}
 
 - 에이전트마다 별도 worktree를 두는 방식 선택 {/* ev: assumed rationale (recommended, no evidence; user-approved 2026-10-22) */}
-- 작업 공간·브랜치를 작업 단위로 분리해 **상호 간섭 없이 병렬 실행**
+- 작업 공간·브랜치를 작업 단위로 분리해 **에이전트 최대 4개를 서로 간섭 없이 동시 실행**
 
 ## 품질 게이트와 자동 리뷰
 
@@ -120,7 +121,7 @@ Claude Code로 개발할 때 쓰는 hook·skill·command·subagent 설정을 한
 - 보호 브랜치 force-push 차단. 명령 끝에 붙은 -f를 놓치던 경우를 줄 끝 검사로 보완 {/* ev: claude ba3d130 */}
 - FE 안티패턴 경고. tsx 파일의 인라인 style, 클릭 핸들러를 단 div, 하드코딩한 px 값을 작성 시점에 경고 {/* ev: claude c217035 */}
 - div 클릭 검사가 onClickCapture까지 잡던 오탐을 onClick= 패턴 기준으로 좁혀 실제 위반에만 경고 {/* ev: claude 496b1e4; record.md F1 (오탐 정밀화) */}
-- **AI의 위험·비가역 작업의 무단 실행을 사전 차단**
+- **force-push와 규칙 위반 문서 작성을 실행 전에 막아 보호 브랜치 force-push 0건**
 
 ### Stop hook 자동 리뷰를 전용 리뷰 subagent로 재구성하고 리뷰 대상·권한·실행 순서 정비
 
@@ -158,7 +159,7 @@ skill은 세션마다 도메인 지식과 컨벤션을 다시 설명하지 않�
 - 프로젝트 고유 규칙을 담은 skill에서만 효과가 있고, 범용 skill(api-design·conventions·debug·test)은 차이가 없음을 확인
 - react skill은 프로젝트 고유 규칙, flutter skill은 아키텍처 계층 분리 규칙에서 차이가 남 {/* ev: claude ca23dec */}
 - 차이가 없던 범용 skill 4종은 컨텍스트만 차지하므로 제거하고, 결과를 references/benchmark-results.md에 기록 {/* ev: resume_draft.md v0.7 AI Agent 3 (4 general skills removed, user-confirmed 2026-12-17); claude record.md F3 (file name) */}
-- **효과 없는 범용 skill 4종 제거, React +16%p · Flutter +12%p 정확도 향상**
+- **차이가 난 react · flutter skill은 유지(정확도 +16%p · +12%p), 차이 없던 범용 skill 4종은 제거**
 
 <Figure n="03" title="skill with/without 비교와 유지 판단">
 	<Flow steps={[{ label: '검토 대상 skill 8종', sub: 'react·flutter는 정밀 측정' }, 'with/without 실행', '정확도 비교', { label: '추가·제거 판단', sub: '차이 없는 skill은 제거' }]} />

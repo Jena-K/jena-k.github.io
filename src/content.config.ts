@@ -18,8 +18,12 @@ const projects = defineCollection({
 		team: z.string().optional(),
 		// Size of the system the project ran at. Shown in the project page facts.
 		scale: z.array(z.object({ label: z.string(), value: z.string() })).optional(),
-		// Headline results for the home index, best first.
-		highlights: z.array(z.object({ label: z.string(), value: z.string() })).min(1).max(3),
+		// Home index lines, best first: the decision (cause) and the number it moved (label, value).
+		// anchor is the id on the project page that holds the evidence; check:links verifies it.
+		highlights: z
+			.array(z.object({ cause: z.string(), label: z.string(), value: z.string(), anchor: z.string() }))
+			.min(1)
+			.max(3),
 		period: z.object({ start: yearMonth, end: yearMonth.nullable() }),
 		stack: z.array(z.string()).min(1),
 		order: z.number().int(),

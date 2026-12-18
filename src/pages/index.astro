@@ -1,5 +1,5 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection } from 'astro:content';
 import Hero from '../components/Hero.astro';
 import NoteList from '../components/NoteList.astro';
 import ProjectIndex from '../components/ProjectIndex.astro';
@@ -8,18 +8,13 @@ import Tag from '../components/Tag.astro';
 import { profile } from '../data/profile';
 import Base from '../layouts/Base.astro';
 import { getNotes } from '../utils/note';
-import { taskGroups } from '../utils/project';
 import { url } from '../utils/url';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const rows = await Promise.all(
-	projects.map(async (project) => {
-		const { id, data } = project;
-		const groups = taskGroups((await render(project)).headings);
-		const { title, tagline, company, scope, team, highlights, period } = data;
-		return { id, title, tagline, company, scope, team, highlights, period, groups };
-	}),
-);
+const rows = projects.map(({ id, data }) => {
+	const { title, tagline, company, scope, team, highlights, period } = data;
+	return { id, title, tagline, company, scope, team, highlights, period };
+});
 const titleOf = Object.fromEntries(rows.map((row) => [row.id, row.title]));
 const notes = await getNotes();
 ---
