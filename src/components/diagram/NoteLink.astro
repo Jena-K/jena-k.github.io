@@ -1,6 +1,6 @@
 ---
 import { getEntry } from 'astro:content';
-import { url } from '../../utils/url';
+import { noteUrl } from '../../utils/note';
 
 interface Props {
 	// The note's file name under src/content/notes/, without .mdx.
@@ -16,7 +16,7 @@ if (!entry) {
 }
 ---
 
-<a class="note" href={url(`/notes/${entry.id}/`)}>→ 글 · {entry.data.title}</a>
+<a class="note" href={noteUrl(entry.id)}>→ 글 · {entry.data.title}</a>
 
 <style>
 	.note {

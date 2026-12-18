@@ -1,6 +1,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { categoryIds } from './data/categories';
 
 const yearMonth = z.string().regex(/^\d{4}-\d{2}$/, 'use YYYY-MM');
 
@@ -37,13 +38,15 @@ const notes = defineCollection({
 	loader: glob({ base: './src/content/notes', pattern: '*.mdx' }),
 	schema: z.object({
 		title: z.string(),
-		// One line, shown in the notes list.
+		// One line, shown in the blog list.
 		summary: z.string(),
 		// YAML reads an unquoted 2026-12-17 as a Date at UTC midnight, so turn it back into the string the author wrote.
 		date: z.preprocess(
 			(value) => (value instanceof Date ? value.toISOString().slice(0, 10) : value),
 			z.iso.date('use YYYY-MM-DD'),
 		),
+		// The blog menu groups notes by this; one per note.
+		category: z.enum(categoryIds),
 		// The project page lists this note under its related notes.
 		project: reference('projects').optional(),
 		topics: z.array(z.enum(topics)).min(1),

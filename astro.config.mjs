@@ -10,4 +10,9 @@ export default defineConfig({
 	integrations: [mdx(), sitemap()],
 	// Inline the CSS so fonts are discovered with the HTML instead of one request later.
 	build: { inlineStylesheets: 'always' },
+	// The notes moved to their own blog layout under /blog/ on 2026-12-18; keep the shared links working.
+	redirects: {
+		'/notes': '/blog/',
+		'/notes/[slug]': '/blog/[slug]',
+	},
 });

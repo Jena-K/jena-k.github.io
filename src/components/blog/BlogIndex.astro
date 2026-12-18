@@ -1,0 +1,292 @@
+---
+import { getCollection } from 'astro:content';
+import { categoryInfo, type Category } from '../../data/categories';
+import { blogUrl, categoryUrl, formatDate, getNotes, noteUrl, usedCategories } from '../../utils/note';
+
+interface Props {
+	// null lists every note.
+	category: Category | null;
+}
+
+const { category } = Astro.props;
+const all = await getNotes();
+const notes = category ? all.filter((note) => note.data.category === category) : all;
+const menu = [
+	{ href: blogUrl(), name: '전체 글', count: all.length, current: category === null },
+	...usedCategories(all).map(({ id, count }) => ({
+		href: categoryUrl(id),
+		name: categoryInfo[id].name,
+		count,
+		current: id === category,
+	})),
+];
+const titleOf = Object.fromEntries((await getCollection('projects')).map(({ id, data }) => [id, data.title]));
+---
+
+<div class="layout">
+	<nav class="categories" aria-label="카테고리">
+		<p class="label">Categories</p>
+		<ul>
+			{
+				menu.map(({ href, name, count, current }) => (
+					<li>
+						<a href={href} aria-current={current ? 'page' : undefined}>
+							{name}
+							<span class="count">{count}</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+		<p class="about">
+			Python 백엔드 개발자 김용훈이 프로젝트에서 내린 결정과 장애 대응을 씁니다.
+		</p>
+	</nav>
+
+	<section>
+		<div class="head">
+			<h1>{category ? categoryInfo[category].name : '전체 글'}</h1>
+			<span class="count" data-count>{notes.length} POSTS</span>
+			{category && <p>{categoryInfo[category].description}</p>}
+		</div>
+		<p class="filter" data-filter hidden>
+			<span data-query></span> 검색 결과 · <a href={blogUrl()}>검색 지우기</a>
+		</p>
+		<ol class="posts">
+			{
+				notes.map(({ id, data }) => (
+					<li class="post" data-search={[data.title, data.summary, data.project && titleOf[data.project.id], categoryInfo[data.category].name, ...data.topics].join(' ').toLowerCase()}>
+						<div>
+							<p class="meta">
+								<a class="chip" href={categoryUrl(data.category)}>
+									{categoryInfo[data.category].name}
+								</a>
+								{data.project && <span class="label">{titleOf[data.project.id]}</span>}
+							</p>
+							<h2>
+								<a href={noteUrl(id)}>{data.title}</a>
+							</h2>
+							<p class="summary">{data.summary}</p>
+							<ul class="topics">
+								{data.topics.map((topic) => (
+									<li>{topic}</li>
+								))}
+							</ul>
+						</div>
+						<time datetime={data.date}>{formatDate(data.date)}</time>
+					</li>
+				))
+			}
+		</ol>
+		<p class="empty" data-empty hidden>맞는 글이 없습니다.</p>
+	</section>
+</div>
+
+<script>
+	// The header search submits ?q= to the blog home; filter the rows here so the site stays static.
+	const query = new URLSearchParams(location.search).get('q')?.trim().toLowerCase() ?? '';
+	if (query) {
+		const rows = [...document.querySelectorAll<HTMLElement>('[data-search]')];
+		let shown = 0;
+		for (const row of rows) {
+			const match = row.dataset.search!.includes(query);
+			row.hidden = !match;
+			if (match) shown += 1;
+		}
+		document.querySelector('[data-count]')!.textContent = `${shown} POSTS`;
+		document.querySelector('[data-query]')!.textContent = `"${query}"`;
+		document.querySelector<HTMLElement>('[data-filter]')!.hidden = false;
+		document.querySelector<HTMLElement>('[data-empty]')!.hidden = shown > 0;
+		const input = document.querySelector<HTMLInputElement>('#blog-q');
+		if (input) input.value = query;
+	}
+</script>
+
+<style>
+	.layout {
+		display: grid;
+		grid-template-columns: 220px minmax(0, 1fr);
+		gap: 56px;
+		padding: 64px var(--pad) 0;
+	}
+	ol,
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.categories {
+		position: sticky;
+		top: 112px;
+		align-self: start;
+	}
+	.categories .label {
+		padding-bottom: 10px;
+		border-bottom: 1px solid var(--line);
+	}
+	.categories ul {
+		margin-top: 8px;
+	}
+	.categories a {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 9px 10px;
+		font-size: 16px;
+		color: var(--ink-2);
+	}
+	.categories a:hover {
+		background: rgb(17 17 16 / 0.05);
+	}
+	.categories a[aria-current='page'] {
+		background: var(--ink);
+		color: var(--paper);
+	}
+	.count {
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		color: var(--muted);
+	}
+	.categories a[aria-current='page'] .count {
+		color: var(--paper);
+	}
+	.about {
+		margin-top: 40px;
+		padding-top: 16px;
+		border-top: 1px dashed var(--line);
+		font-size: 14px;
+		color: var(--muted);
+	}
+	.head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 8px 14px;
+		padding-bottom: 24px;
+		border-bottom: 1px solid var(--ink);
+	}
+	h1 {
+		font-size: var(--text-h2);
+		font-weight: 700;
+		line-height: 1.1;
+		letter-spacing: var(--tracking-tight);
+	}
+	.head .count {
+		font-size: 15px;
+	}
+	.head p {
+		margin-left: auto;
+		font-size: 15px;
+		color: var(--muted);
+	}
+	.filter {
+		padding: 16px 0 0;
+		font-size: 15px;
+		color: var(--muted);
+	}
+	.filter a {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.post {
+		display: grid;
+		grid-template-columns: 1fr 120px;
+		gap: 32px;
+		padding: 32px 0;
+		border-bottom: 1px dashed var(--line);
+	}
+	.post[hidden] {
+		display: none;
+	}
+	.meta {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+	.chip {
+		padding: 0 8px;
+		border: 1px solid var(--ink);
+		font-size: var(--text-meta);
+		line-height: 20px;
+	}
+	.chip:hover {
+		background: var(--ink);
+		color: var(--paper);
+	}
+	h2 {
+		margin: 10px 0 8px;
+		font-size: 24px;
+		font-weight: 650;
+		line-height: 1.35;
+		letter-spacing: -0.02em;
+	}
+	h2 a:hover {
+		text-decoration: underline;
+		text-underline-offset: 5px;
+	}
+	.summary {
+		max-width: 760px;
+		font-size: 16px;
+		color: var(--ink-2);
+	}
+	.topics {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 10px;
+		margin-top: 14px;
+	}
+	.topics li {
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		color: var(--muted);
+	}
+	.topics li::before {
+		content: '#';
+	}
+	time {
+		padding-top: 2px;
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		color: var(--muted);
+		text-align: right;
+	}
+	.empty {
+		padding: 48px 0;
+		color: var(--muted);
+	}
+
+	@media (max-width: 720px) {
+		.layout {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 28px;
+			padding-top: 32px;
+		}
+		.categories {
+			position: static;
+		}
+		.categories ul {
+			display: flex;
+			gap: 8px;
+			margin: 0;
+			overflow-x: auto;
+		}
+		.categories a {
+			padding: 2px 10px;
+			border: 1px solid var(--ink);
+			white-space: nowrap;
+		}
+		.categories .label,
+		.about,
+		.head p {
+			display: none;
+		}
+		.post {
+			grid-template-columns: 1fr;
+			gap: 6px;
+		}
+		time {
+			order: -1;
+			text-align: left;
+		}
+	}
+</style>

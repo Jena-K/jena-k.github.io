@@ -1,0 +1,223 @@
+---
+import { getEntry, render } from 'astro:content';
+import Prose from '../../components/Prose.astro';
+import Tag from '../../components/Tag.astro';
+import { categoryInfo } from '../../data/categories';
+import Blog from '../../layouts/Blog.astro';
+import { blogUrl, categoryUrl, formatDate, getNotes, noteUrl } from '../../utils/note';
+import { url } from '../../utils/url';
+
+export async function getStaticPaths() {
+	const notes = await getNotes();
+	// Newest first, so the older note is the next index.
+	return notes.map((note, index) => ({
+		params: { slug: note.id },
+		props: { note, older: notes[index + 1], newer: notes[index - 1] },
+	}));
+}
+
+const { note, older, newer } = Astro.props;
+const { title, summary, date, category, topics } = note.data;
+const project = note.data.project && (await getEntry(note.data.project));
+const { Content, headings } = await render(note);
+const toc = headings.filter((heading) => heading.depth === 2);
+---
+
+<Blog title={`${title} | 김용훈`} description={summary}>
+	<div class="layout">
+		<div>
+			<header class="head">
+				<nav class="crumbs" aria-label="경로">
+					<a href={blogUrl()}>blog</a>
+					<span aria-hidden="true">/</span>
+					<a href={categoryUrl(category)}>{categoryInfo[category].name}</a>
+				</nav>
+				<h1>{title}</h1>
+				<p class="summary">{summary}</p>
+				<div class="meta">
+					<time class="label" datetime={date}>{formatDate(date)}</time>
+					<span class="topics">{topics.map((topic) => `#${topic}`).join(' ')}</span>
+					{project && <Tag href={url(`/projects/${project.id}/`)} label={project.data.title} />}
+				</div>
+			</header>
+
+			<Prose>
+				<Content />
+			</Prose>
+
+			<nav class="pager" aria-label="이전 · 다음 글">
+				{
+					older ? (
+						<a href={noteUrl(older.id)}>
+							<span class="label">← Prev</span>
+							<strong>{older.data.title}</strong>
+						</a>
+					) : (
+						<span />
+					)
+				}
+				{
+					newer && (
+						<a class="newer" href={noteUrl(newer.id)}>
+							<span class="label">Next →</span>
+							<strong>{newer.data.title}</strong>
+						</a>
+					)
+				}
+			</nav>
+		</div>
+
+		{
+			toc.length > 0 && (
+				<nav class="toc" aria-label="목차">
+					<p class="label">On this page</p>
+					<ol>
+						{toc.map(({ slug, text }) => (
+							<li>
+								<a href={`#${slug}`} data-toc={slug}>
+									{text}
+								</a>
+							</li>
+						))}
+					</ol>
+				</nav>
+			)
+		}
+	</div>
+</Blog>
+
+<script>
+	// Mark the section being read: the last heading that has scrolled above the upper third.
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')];
+	const targets = links.map((link) => document.getElementById(link.dataset.toc!)).filter((el) => el !== null);
+	const update = () => {
+		const line = innerHeight / 3;
+		const current = targets.findLast((el) => el.getBoundingClientRect().top < line) ?? targets[0];
+		for (const link of links) link.toggleAttribute('data-on', link.dataset.toc === current?.id);
+	};
+	if (targets.length) {
+		addEventListener('scroll', update, { passive: true });
+		update();
+	}
+</script>
+
+<style>
+	.layout {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 220px;
+		gap: 64px;
+		padding: 64px var(--pad) 0;
+	}
+	.head {
+		display: grid;
+		justify-items: start;
+		gap: 18px;
+		padding-bottom: 32px;
+		border-bottom: 1px solid var(--ink);
+	}
+	.crumbs {
+		display: flex;
+		gap: 8px;
+		font-size: 15px;
+		color: var(--muted);
+	}
+	.crumbs a:hover {
+		color: var(--ink);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	h1 {
+		max-width: 18em;
+		font-size: var(--text-display);
+		font-weight: 700;
+		line-height: 1.08;
+		letter-spacing: var(--tracking-tight);
+	}
+	.summary {
+		max-width: 760px;
+		color: var(--ink-2);
+	}
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px 16px;
+	}
+	.topics {
+		font-family: var(--font-mono);
+		font-size: var(--text-meta);
+		color: var(--muted);
+	}
+	.pager {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 16px;
+		max-width: 760px;
+		margin-top: 96px;
+	}
+	.pager a {
+		display: grid;
+		align-content: start;
+		gap: 4px;
+		padding: 16px 18px;
+		border: 1px solid var(--ink);
+		background: var(--paper);
+	}
+	.pager a:hover {
+		box-shadow: 3px 3px 0 var(--ink);
+	}
+	.pager .newer {
+		text-align: right;
+	}
+	.pager strong {
+		font-size: 15px;
+		font-weight: 600;
+		line-height: 1.4;
+	}
+	.toc {
+		position: sticky;
+		top: 112px;
+		align-self: start;
+	}
+	.toc .label {
+		padding-bottom: 10px;
+		border-bottom: 1px solid var(--line);
+	}
+	.toc ol {
+		margin: 8px 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.toc a {
+		display: block;
+		padding: 6px 0 6px 12px;
+		border-left: 2px solid transparent;
+		font-size: 14px;
+		color: var(--muted);
+	}
+	.toc a:hover {
+		color: var(--ink);
+	}
+	.toc a[data-on] {
+		border-color: var(--ink);
+		color: var(--ink);
+		font-weight: 600;
+	}
+
+	@media (max-width: 960px) {
+		.layout {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.toc {
+			display: none;
+		}
+	}
+	@media (max-width: 720px) {
+		.layout {
+			padding-top: 32px;
+		}
+		.pager {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

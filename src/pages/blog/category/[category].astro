@@ -1,0 +1,17 @@
+---
+import BlogIndex from '../../../components/blog/BlogIndex.astro';
+import { categoryInfo } from '../../../data/categories';
+import Blog from '../../../layouts/Blog.astro';
+import { getNotes, usedCategories } from '../../../utils/note';
+
+export async function getStaticPaths() {
+	return usedCategories(await getNotes()).map(({ id }) => ({ params: { category: id }, props: { category: id } }));
+}
+
+const { category } = Astro.props;
+const { name, description } = categoryInfo[category];
+---
+
+<Blog title={`${name} · 블로그 | 김용훈`} description={description}>
+	<BlogIndex category={category} />
+</Blog>

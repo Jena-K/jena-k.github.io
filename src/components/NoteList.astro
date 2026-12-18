@@ -1,7 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { formatDate } from '../utils/note';
-import { url } from '../utils/url';
+import { formatDate, noteUrl } from '../utils/note';
 
 interface Props {
 	notes: CollectionEntry<'notes'>[];
@@ -14,7 +13,7 @@ const { notes } = Astro.props;
 	{
 		notes.map(({ id, data }) => (
 			<li>
-				<a href={url(`/notes/${id}/`)}>
+				<a href={noteUrl(id)}>
 					<time class="label" datetime={data.date}>
 						{formatDate(data.date)}
 					</time>

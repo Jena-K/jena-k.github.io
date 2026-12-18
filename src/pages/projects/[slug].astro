@@ -72,7 +72,7 @@ const related = (await getNotes()).filter((note) => note.data.project?.id === pr
 	{
 		related.length > 0 && (
 			<section class="related">
-				<h2 class="section-title">관련 글<span>NOTES</span></h2>
+				<h2 class="section-title">관련 글<span>BLOG</span></h2>
 				<NoteList notes={related} />
 			</section>
 		)
