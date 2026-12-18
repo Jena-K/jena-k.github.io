@@ -72,6 +72,7 @@ const notes = await getNotes();
 							<p class="role">
 								{job.role} · {job.duration}
 							</p>
+							{job.team && <p class="role">{job.team}</p>}
 						</div>
 						<div>
 							<h4>{job.company}</h4>

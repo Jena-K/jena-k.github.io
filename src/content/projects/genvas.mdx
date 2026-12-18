@@ -195,6 +195,17 @@ Django로 만든 1세대 백엔드(genvas-api)를 대체하는 FastAPI 백엔드
 - 첫 실패에 경고 알림을 보내고, 연속 갱신 실패 3회 자동 취소와 해지 알림 적용 {/* ev: app/api/v5/subscriptions/services/renewal_service.py (MAX_RENEWAL_FAILURES = 3, first-failure warning) */}
 - **해지한 사용자에게 결제사 쪽 자동 결제가 다시 일어나지 않는 구조 확보** {/* ev: fe3d5df27 (stated effect of the change) */}
 
+### 리텐션을 위해 포인트 지급 요청을 일·주·월 출석 마일스톤 보상으로 설계
+
+{/* ev: genvas-renewal-api app/api/v5/attendance (9dcaee780, ba7074827, 7dbc5ac0a): models/reward_config.py, models/attendance_stats.py, domain_services/reward_calculator.py, domain_services/streak_calculator.py, shared/constants.py (WEEKLY_TARGET 5, MONTHLY_TARGET 20); purpose (retention) from Rowan 2026-12-18 */}
+
+리뉴얼에서 처음 받은 요청은 포인트를 지급하는 기능이었다. 한 번 주고 끝나는 지급으로는 작가가 다시 들어올 이유가 생기지 않아, 보상을 출석에 묶어 리텐션 장치로 넓혔다.
+
+- 매일 출석 기본 보상에 주 5일 · 월 20일 마일스톤 보너스를 더해 크레딧으로 지급
+- 마일스톤 종류 · 목표 일수 · 보상 크레딧 · 활성 여부를 설정 테이블로 두어, 보상 기준을 코드 수정 없이 조정
+- 출석 기록과 계정별 통계(누적 출석일 · 이번 달 출석 수 · 누적 보상)를 나눠 저장하고, 연속 출석은 하루라도 빠지면 처음부터 다시 셈
+- 날짜 경계는 KST 06:00 기준으로 계산
+
 ## 인증·계정
 
 ### 계정과 로그인 수단을 분리해 한 계정에 이메일·OAuth 로그인을 함께 연결
