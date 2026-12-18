@@ -232,30 +232,9 @@ Django로 만든 1세대 백엔드(genvas-api)를 대체하는 FastAPI 백엔드
 
 {/* ev: resume/resume_build/versions/writing_guide_sample/resume_draft.md (v0.7) Genvas 4 */}
 
-<Decision
-	id="genvas-infra-cutover"
-	note="three-stacks-to-one"
-	title="인프라 통합 전환 방식"
-	context="서비스 초기에 기능별로 띄운 인스턴스·DB·검색 클러스터가 트래픽에 비해 과하게 나뉘어, 고정 비용과 운영 대상이 큼"
-	options={[
-		{ name: '이중 쓰기 전환', verdict: '전환 복잡도를 져야 함' },
-		{ name: '사전 공지한 새벽 점검 창 2회', verdict: 'DB 통합·전환을 두 번에 묶어 검증 시간 확보', chosen: true },
-	]}
-	criteria="야간 트래픽이 낮은 B2B 서비스라, 전환 복잡도보다 검증 시간을 우선"
-	result="공지한 새벽 점검 창 2회 안에 서버·DB 통합 전환 완료"
-/>
+<Decision id="genvas-infra-cutover" />
 
-<Decision
-	id="genvas-recipe-search"
-	title="레시피 검색 방식"
-	context="레시피 검색을 별도 Elasticsearch 클러스터가 맡음"
-	options={[
-		{ name: 'Elasticsearch 클러스터 유지', verdict: '클러스터의 고정 비용과 운영 대상이 그대로 남음' },
-		{ name: 'PostgreSQL 인덱스 검색', verdict: '이 규모에는 인덱스 검색으로 충분', chosen: true },
-	]}
-	criteria="데이터 규모(레시피 11만 행)에 별도 검색 클러스터가 필요한가"
-	result="별도 검색 클러스터 제거"
-/>
+<Decision id="genvas-recipe-search" />
 
 ### Django 모놀리식을 FastAPI 기반 Clean Architecture/DDD 구조로 재편해 도메인 경계로 책임을 계층 분리
 
@@ -272,15 +251,4 @@ Django로 만든 1세대 백엔드(genvas-api)를 대체하는 FastAPI 백엔드
 
 {/* ev: resume/resume_build/versions/writing_guide_sample/resume_draft.md (v0.7) Genvas 3 */}
 
-<Decision
-	id="genvas-single-stack"
-	note="three-stacks-to-one"
-	title="백엔드 단일 스택 전환 방식"
-	context="Go·Django·FastAPI 세 스택이라 배포·모니터링·온보딩을 세 벌로 유지"
-	options={[
-		{ name: '전면 재작성', verdict: '운영 중인 기능을 멈춰야 함' },
-		{ name: '6단계 점진 이전', verdict: '문제가 생기면 그 단계의 라우팅만 되돌림', chosen: true },
-	]}
-	criteria="운영 중인 기능을 멈추지 않고, 단계마다 되돌릴 경로가 있는가"
-	result="배포 파이프라인·모니터링 3벌 → 1벌, 신규 기능 배포 주기 약 2주 → 1주"
-/>
+<Decision id="genvas-single-stack" />

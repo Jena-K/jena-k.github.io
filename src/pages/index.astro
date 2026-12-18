@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import DecisionLog from '../components/DecisionLog.astro';
 import Hero from '../components/Hero.astro';
 import NoteList from '../components/NoteList.astro';
 import ProjectIndex from '../components/ProjectIndex.astro';
@@ -17,6 +18,7 @@ const rows = projects.map(({ id, data }) => {
 });
 const titleOf = Object.fromEntries(rows.map((row) => [row.id, row.title]));
 const notes = await getNotes();
+const decisionCount = (await getCollection('decisions')).length;
 ---
 
 <Base>
@@ -40,27 +42,8 @@ const notes = await getNotes();
 	<section id="about" class="section">
 		<h2 class="section-title">소개<span>ABOUT</span></h2>
 
-		<h3 class="sub label">How I work · {profile.principles.length}</h3>
-		<ol class="principles">
-			{
-				profile.principles.map(({ title, body, links }, index) => (
-					<li>
-						<p class="num">{String(index + 1).padStart(2, '0')}</p>
-						<div>
-							<h4>{title}</h4>
-							<p>{body}</p>
-							{links.length > 0 && (
-								<div class="links">
-									{links.map(({ label, href }) => (
-										<Tag href={url(href)} label={label} />
-									))}
-								</div>
-							)}
-						</div>
-					</li>
-				))
-			}
-		</ol>
+		<h3 class="sub label">Decisions · {decisionCount}</h3>
+		<DecisionLog />
 
 		<h3 class="sub label">Experience · {profile.experience.length}</h3>
 		<ol class="experience">
@@ -138,33 +121,6 @@ const notes = await getNotes();
 		padding: 0;
 		list-style: none;
 	}
-	.principles {
-		display: grid;
-		grid-template-columns: repeat(2, 1fr);
-		column-gap: var(--gutter);
-	}
-	.principles > li {
-		display: grid;
-		grid-template-columns: 40px 1fr;
-		gap: 12px;
-		padding: 32px 0;
-		border-bottom: 1px dashed var(--line);
-	}
-	.principles .num {
-		font-family: var(--font-mono);
-		font-size: 15px;
-		color: var(--muted);
-		line-height: 1.6;
-	}
-	.principles h4 {
-		font-size: 20px;
-		line-height: 1.4;
-	}
-	.principles p:not(.num) {
-		margin-top: 10px;
-		color: var(--ink-2);
-		font-size: 16px;
-	}
 	.experience > li {
 		display: grid;
 		grid-template-columns: 240px 1fr;
@@ -211,7 +167,6 @@ const notes = await getNotes();
 		height: 6px;
 		border: 1px solid var(--ink);
 	}
-	.principles .links,
 	.experience .links {
 		margin-top: 20px;
 	}
@@ -264,11 +219,6 @@ const notes = await getNotes();
 		margin-top: 32px;
 	}
 
-	@media (max-width: 960px) {
-		.principles {
-			grid-template-columns: 1fr;
-		}
-	}
 	@media (max-width: 720px) {
 		.section {
 			padding-top: 96px;

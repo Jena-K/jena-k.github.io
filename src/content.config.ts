@@ -1,5 +1,5 @@
 import { defineCollection, reference } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const yearMonth = z.string().regex(/^\d{4}-\d{2}$/, 'use YYYY-MM');
@@ -50,4 +50,25 @@ const notes = defineCollection({
 	}),
 });
 
-export const collections = { projects, notes };
+// One record per technical decision. Project pages render them with <Decision id="..." />,
+// and the home page lists them all as a decision log, so both read the same text.
+const decisions = defineCollection({
+	loader: file('src/data/decisions.yaml'),
+	schema: z.object({
+		order: z.number().int(),
+		project: reference('projects'),
+		// Short situation for the home decision log; context is the full version on the project page.
+		situation: z.string(),
+		title: z.string(),
+		context: z.string(),
+		options: z
+			.array(z.object({ name: z.string(), verdict: z.string(), chosen: z.boolean().optional() }))
+			.min(2)
+			.refine((options) => options.filter((option) => option.chosen).length === 1, 'mark exactly one option chosen'),
+		criteria: z.string(),
+		result: z.string(),
+		note: z.string().optional(),
+	}),
+});
+
+export const collections = { projects, notes, decisions };
