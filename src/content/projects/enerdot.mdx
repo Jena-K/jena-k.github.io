@@ -47,16 +47,20 @@ import Metrics from '../../components/diagram/Metrics.astro';
 
 장비가 유동 IP 뒤에 있어 서버가 장비로 먼저 접속할 수 없었고, 원격 제어는 외부 원격 접속 프로그램에 의존했다. 장비가 늘수록 라이선스 비용이 커졌고, 한 사람이 한 장비에 접속해 작업하는 "1장비 1인" 방식이라 여러 장비에 같은 작업을 할 때도 한 대씩 처리해야 했다.
 
+{/* ev: Rowan 2026-12-18 (Redis is the server-side batch job queue; devices receive commands from an MQTT broker with QoS 1, persistent session and message expiry; relays reconnect on boot and send periodic alive signals; private VPN on some networks, TLS + per-device ACL on others). Alive-signal interval not recorded. */}
+
 - 장비 쪽 중계기가 서버에 먼저 연결을 맺도록 접속 방향을 뒤집어, 유동 IP와 관계없이 서버에서 장비에 명령을 보냄
-- 경로를 둘로 나눔. 여러 장비에 같은 명령을 보내는 일괄 작업은 메시지 큐로, 장비 한 대를 직접 들여다보는 디버깅은 RSSH 역방향 터널로 처리
-- 발전 설비와 서버 사이의 통신 중계기를 직접 개발하고 장비 IoT 보안인증 취득
+- 경로를 둘로 나눔. 여러 장비에 같은 명령을 보내는 일괄 작업은 Redis 작업 큐와 MQTT로, 장비 한 대를 직접 들여다보는 디버깅은 RSSH 역방향 터널로 처리
+- 일괄 작업은 서버 안의 Redis 큐에 쌓아 두고 MQTT 브로커로 발행. QoS 1과 세션 유지로 연결이 끊긴 동안의 명령도 다시 연결되면 전달하고, 만료 시간이 지난 명령은 보내지 않음
+- 중계기는 부팅하면 스스로 서버에 연결하고 주기적으로 생존 신호를 보내, 신호가 끊긴 장비를 이상으로 잡아냄
+- 발전 설비와 서버 사이의 통신 중계기를 직접 개발. 접속은 망에 따라 사설 VPN 또는 TLS와 장비별 계정(ACL)으로 보호하고, 장비 IoT 보안인증 취득
 - **일괄 작업 동시 실행으로 "1장비 1인" 한계 해소, 원격 접속 라이선스 비용 약 80% 절감**
 
 <Figure n="01" title="장비가 서버로 먼저 연결하고, 일괄 작업과 디버깅의 경로를 분리">
 	<Lanes
 		lanes={[
 			{ title: '이전', plain: true, steps: [{ label: '외부 원격 접속 프로그램', outline: true }, { label: '1장비 1인', sub: '라이선스 비용', outline: true }] },
-			{ title: '일괄 작업', steps: ['서버', { label: 'Redis 메시지 큐', sub: '여러 장비 동시' }, '장비 중계기'] },
+			{ title: '일괄 작업', steps: [{ label: 'Redis 작업 큐', sub: '서버 안쪽' }, { label: 'MQTT 브로커', sub: 'QoS 1 · 세션 유지' }, '장비 중계기'] },
 			{ title: '개별 디버깅', steps: ['서버', { label: 'RSSH 역방향 터널', sub: '장비가 먼저 연결' }, '장비 중계기'] },
 		]}
 	/>
